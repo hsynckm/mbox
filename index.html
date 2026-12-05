@@ -326,7 +326,6 @@
             flex-wrap: wrap;
         }
 
-        /* BEĞENİ VE PROFİL ROZETLERİ */
         .like-pill-group {
             display: inline-flex;
             align-items: center;
@@ -583,7 +582,6 @@
         .song-pick-btn { background: var(--accent); color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .song-pick-btn:disabled { background: #282e3c; color: var(--muted); cursor: not-allowed; }
 
-        /* PROFİL, BEĞENENLER VE TOP 10 KARTLARI */
         .liker-row {
             display: flex;
             justify-content: space-between;
@@ -865,7 +863,7 @@
                 <p style="font-size:0.76rem; color:var(--blue); margin-bottom:10px;" id="profile-role-display"></p>
                 <p style="font-size:0.82rem; color:var(--pink); font-weight:700; margin-bottom:12px;" id="my-total-likes-badge">❤️ Uygulama Geneli Toplam Beğeni: 0</p>
 
-                <!-- FOTOĞRAF YÜKLEME ALANI -->
+                <!-- İKİ FOTOĞRAF YÜKLEME ALANI (Profil Resmi + İsteğe Bağlı 2. Fotoğraf) -->
                 <div class="photo-edit-grid">
                     <div class="photo-upload-box">
                         <img id="preview-avatar-img" class="photo-preview-img round" src="" alt="" style="display:none;">
@@ -878,7 +876,7 @@
                     <div class="photo-upload-box">
                         <img id="preview-extra-img" class="photo-preview-img" src="" alt="" style="display:none;">
                         <div id="preview-extra-placeholder" style="width:68px;height:68px;border-radius:12px;background:#232938;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:1.4rem;">🖼️</div>
-                        <label for="extra-file-input" class="btn-small" style="background:#262c3a; color:var(--text); display:inline-block;">➕ Fotoğraf Ekle</label>
+                        <label for="extra-file-input" class="btn-small" style="background:#262c3a; color:var(--text); display:inline-block;">➕ 2. Fotoğraf</label>
                         <input type="file" id="extra-file-input" accept="image/*" style="display:none;" onchange="handleProfileImageUpload(event, 'extra')">
                         <div style="margin-top:4px;"><button type="button" onclick="clearProfilePhoto('extra')" style="background:none;border:none;color:var(--muted);font-size:0.7rem;cursor:pointer;">Kaldır</button></div>
                     </div>
@@ -996,6 +994,44 @@
         "user-read-currently-playing"
     ].join(" ");
 
+    // --- YASAKLI KELİME FİLTRESİ (KÜFÜR & SİYASİ) ---
+    const BANNED_WORDS = [
+        "amk", "aq", "amina", "amcik", "anan", "sik", "siktir", "sikeyim", "sikerim",
+        "orospu", "oc", "pic", "yarrak", "yarak", "tasak", "got", "ibne",
+        "kahpe", "pezevenk", "gavat", "mal", "salak", "aptal", "gerizekali", "bok",
+        "fuck", "shit", "bitch", "asshole",
+        "akp", "chp", "mhp", "hdp", "dem", "iyip", "zaferpartisi", "tip", "pkk",
+        "feto", "fetocu", "erdogan", "tayyip", "kilicdaroglu", "imamoglu", "yavas",
+        "bahceli", "ozel", "ataturk", "siyaset", "secim", "iktidar", "muhalefet"
+    ];
+
+    function normalizeTextForFilter(text) {
+        return String(text || "")
+            .toLowerCase()
+            .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
+            .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
+            .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e")
+            .replace(/4/g, "a").replace(/5/g, "s").replace(/@/g, "a")
+            .replace(/[^a-z]/g, "");
+    }
+
+    function isTextAllowed(rawText, isUsername = true) {
+        const cleaned = normalizeTextForFilter(rawText);
+        if (isUsername && cleaned.length < 2) {
+            return { ok: false, msg: "Kullanıcı adı en az 2 harf olmalıdır." };
+        }
+        const found = BANNED_WORDS.some(word => cleaned.includes(word));
+        if (found) {
+            return {
+                ok: false,
+                msg: isUsername
+                    ? "Kullanıcı adında küfür, hakaret veya siyasi ifadeler kullanılamaz."
+                    : "Açıklamada küfür, hakaret veya siyasi ifadeler kullanılamaz."
+            };
+        }
+        return { ok: true };
+    }
+
     const DEFAULT_CAFES = [
         {
             id: "cafe1",
@@ -1047,7 +1083,7 @@
     let currentUser = JSON.parse(localStorage.getItem("mbox_current_user")) || null;
     let usersDB = JSON.parse(localStorage.getItem("mbox_users_db")) || [];
     let cloudProfiles = {};
-    let cloudLikes = {}; // Beğeniler ayrı tutulur, asla ezilmez
+    let cloudLikes = {};
     let lastLikeActionTime = 0;
     let draftAvatarData = "";
     let draftExtraPhotoData = "";
@@ -1189,7 +1225,6 @@
         const data = await fbGet("mbox/cafe2");
         if (!data) return;
 
-        // Son 3 saniyede beğen butonuna basıldıysa eski veriyi ezme
         if (Date.now() - lastLikeActionTime > 3000) {
             cloudLikes = (data.likes && typeof data.likes === "object") ? data.likes : {};
         }
@@ -1327,7 +1362,6 @@
 
         const alreadyLiked = Boolean(cloudLikes[tId][myKey]);
 
-        // 1. Önce ekranda anında göster (sıfır gecikme)
         if (alreadyLiked) {
             delete cloudLikes[tId][myKey];
         } else {
@@ -1339,7 +1373,6 @@
         }
         renderActiveCafe();
 
-        // 2. Sadece bu kullanıcının beğenisini tekil olarak Firebase'e yaz/sil
         if (alreadyLiked) {
             await fbDelete(`mbox/cafe2/likes/${tId}/${myKey}`);
             if (trackObj.requestedByEmail) {
@@ -1507,6 +1540,15 @@
     async function saveMyProfileSettings() {
         if (!currentUser) return;
         const bioVal = document.getElementById("my-bio-input").value.trim();
+
+        if (bioVal) {
+            const bioCheck = isTextAllowed(bioVal, false);
+            if (!bioCheck.ok) {
+                showAlert(bioCheck.msg, "warn");
+                return;
+            }
+        }
+
         const ageVal = document.getElementById("my-age-input").value.trim();
         const genderVal = document.getElementById("my-gender-input").value;
         const pubVal = document.getElementById("my-profile-public-toggle").checked;
@@ -2461,7 +2503,6 @@
         `;
     }
 
-    // Sadece süreyi ve çubuğu günceller (Butonları yenilemez, tıklamalar bozulmaz)
     function updateProgressOnly() {
         if (!activeCafeId) return;
         const st = cafeStates[activeCafeId];
@@ -2759,6 +2800,12 @@
         const email = document.getElementById("reg-email").value.trim().toLowerCase();
         const pass = document.getElementById("reg-pass").value;
 
+        const nameCheck = isTextAllowed(name, true);
+        if (!nameCheck.ok) {
+            showAlert(nameCheck.msg, "warn");
+            return;
+        }
+
         if (usersDB.some(u => u.email === email)) {
             showAlert("Bu e-posta zaten kayıtlı, giriş yapabilirsiniz.", "warn");
             switchAuthTab("login");
@@ -2818,7 +2865,7 @@
         if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
     }
 
-    // 1 Saniyelik Zamanlayıcı (Artık sadece süreyi ilerletir, butonları bozmaz)
+    // 1 Saniyelik Zamanlayıcı (Sadece süreyi ilerletir, butonları bozmaz)
     setInterval(() => {
         cafesConfig.forEach(c => {
             const st = cafeStates[c.id];
