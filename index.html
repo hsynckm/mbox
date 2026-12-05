@@ -736,7 +736,7 @@
     let isAudioEnabled = false;
     let pendingOpenCatalogAfterAuth = false;
     let selectedSpotifyDeviceId = localStorage.getItem("spotify_device_id") || "";
-    let spotifyInstantPlay = localStorage.getItem("spotify_instant_play") !== "false"; // Varsayılan: Anında çal açık
+    let spotifyInstantPlay = localStorage.getItem("spotify_instant_play") === "true"; // Varsayılan: Anında çal açık
     let spotifyIsPlaying = false;
     let lastSyncedTrackId = null;
 
