@@ -331,6 +331,7 @@
             margin-bottom: 8px;
             font-size: 0.84rem;
             border-left: 3px solid var(--accent);
+            gap: 8px;
         }
 
         .btn-small { padding: 7px 11px; border-radius: 8px; border: none; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
@@ -350,8 +351,23 @@
             border-radius: 8px;
             color: var(--text);
             font-size: 0.82rem;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text);
+            background: rgba(29, 185, 84, 0.08);
+            border: 1px solid rgba(29, 185, 84, 0.25);
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        .toggle-row input { width: 16px; height: 16px; accent-color: var(--spotify); cursor: pointer; }
 
         .diag-box {
             font-size: 0.74rem;
@@ -536,6 +552,11 @@
                     Durum: Bağlı değil.
                 </p>
 
+                <label class="toggle-row">
+                    <input type="checkbox" id="instant-play-toggle" onchange="toggleInstantPlayMode()">
+                    <span>⚡ Seçilen şarkıyı telefonda <strong>anında çal</strong> (Kapalıysa sıraya ekler)</span>
+                </label>
+
                 <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:4px;">Ses Çıkış Cihazı (Telefon veya PC Spotify Uygulaması):</label>
                 <select id="spotify-device-select" class="device-select" onchange="onSelectSpotifyDevice()">
                     <option value="">Otomatik (Aktif Spotify Cihazı)</option>
@@ -669,10 +690,10 @@
             lng: null,
             subAdmins: [],
             catalog: [
-                { id: 101, title: "Midnight Espresso", artist: "Chillhop Sessions", color: "#f59e0b", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
-                { id: 102, title: "Rainy Window", artist: "Lo-Fi Lab", color: "#38bdf8", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
-                { id: 103, title: "Warm Croissant", artist: "Study Beats", color: "#10b981", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
-                { id: 104, title: "Late Night Walk", artist: "Urban Chill", color: "#a855f7", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" }
+                { id: "101", title: "Midnight Espresso", artist: "Chillhop Sessions", color: "#f59e0b", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+                { id: "102", title: "Rainy Window", artist: "Lo-Fi Lab", color: "#38bdf8", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+                { id: "103", title: "Warm Croissant", artist: "Study Beats", color: "#10b981", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+                { id: "104", title: "Late Night Walk", artist: "Urban Chill", color: "#a855f7", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" }
             ]
         },
         {
@@ -684,7 +705,7 @@
             lng: null,
             subAdmins: [],
             catalog: [
-                { id: 201, title: "Spotify Bağlantısı Bekleniyor...", artist: "Yönetici panelinden 'Listeyi Yenile'ye basın", color: "#1db954", src: "" }
+                { id: "201", title: "Spotify Bağlantısı Bekleniyor...", artist: "Yönetici panelinden 'Listeyi Yenile'ye basın", color: "#1db954", src: "" }
             ]
         },
         {
@@ -695,14 +716,15 @@
             lng: null,
             subAdmins: [],
             catalog: [
-                { id: 301, title: "Velvet Saxophone", artist: "Smooth Jazz Trio", color: "#8b5cf6", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" },
-                { id: 302, title: "Golden Hour Lounge", artist: "Sunset Quartet", color: "#f59e0b", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" },
-                { id: 303, title: "Midnight Piano", artist: "Blue Note Club", color: "#06b6d4", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3" },
-                { id: 304, title: "City Lights Jazz", artist: "Lounge Ensemble", color: "#ef4444", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3" }
+                { id: "301", title: "Velvet Saxophone", artist: "Smooth Jazz Trio", color: "#8b5cf6", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" },
+                { id: "302", title: "Golden Hour Lounge", artist: "Sunset Quartet", color: "#f59e0b", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" },
+                { id: "303", title: "Midnight Piano", artist: "Blue Note Club", color: "#06b6d4", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3" },
+                { id: "304", title: "City Lights Jazz", artist: "Lounge Ensemble", color: "#ef4444", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3" }
             ]
         }
     ];
 
+    // --- DURUM YÖNETİMİ ---
     let cafesConfig = JSON.parse(localStorage.getItem("mbox_cafes_config")) || DEFAULT_CAFES;
     const c2 = cafesConfig.find(c => c.id === "cafe2");
     if (c2) c2.spotifyPlaylistId = FIXED_SPOTIFY_PLAYLIST_ID;
@@ -714,12 +736,14 @@
     let isAudioEnabled = false;
     let pendingOpenCatalogAfterAuth = false;
     let selectedSpotifyDeviceId = localStorage.getItem("spotify_device_id") || "";
-    let spotifyIsPlaying = true;
+    let spotifyInstantPlay = localStorage.getItem("spotify_instant_play") !== "false"; // Varsayılan: Anında çal açık
+    let spotifyIsPlaying = false;
     let lastSyncedTrackId = null;
 
     const cafeStates = {};
     cafesConfig.forEach(c => {
-        const firstTrack = c.catalog[Math.floor(Math.random() * c.catalog.length)];
+        const pool = (c.catalog && c.catalog.length > 0) ? c.catalog : DEFAULT_CAFES[0].catalog;
+        const firstTrack = pool[Math.floor(Math.random() * pool.length)];
         cafeStates[c.id] = {
             currentTrack: { ...firstTrack, requestedBy: null },
             queue: [],
@@ -739,6 +763,18 @@
             box.textContent = text;
             box.style.color = isError ? "#ef4444" : "#9ca3af";
         }
+    }
+
+    function toggleInstantPlayMode() {
+        const cb = document.getElementById("instant-play-toggle");
+        spotifyInstantPlay = Boolean(cb.checked);
+        localStorage.setItem("spotify_instant_play", spotifyInstantPlay ? "true" : "false");
+        showAlert(
+            spotifyInstantPlay
+                ? "⚡ Anında Çalma Modu açık: Seçilen şarkı telefonda hemen başlar."
+                : "⏳ Sıraya Ekleme Modu açık: Seçilen şarkı Spotify kuyruğuna eklenir.",
+            "info"
+        );
     }
 
     // --- SPOTIFY PKCE & API ---
@@ -806,7 +842,7 @@
                 localStorage.setItem("spotify_token_expires", (Date.now() + (data.expires_in * 1000)).toString());
                 window.history.replaceState({}, document.title, SPOTIFY_REDIRECT_URI);
 
-                showAlert("Spotify bağlandı! Sabit liste ve cihazlar yükleniyor...", "info");
+                showAlert("Spotify bağlandı! Liste ve cihazlar yükleniyor...", "info");
                 enterCafe("cafe2");
                 await fetchSpotifyDevices(false);
                 await fetchSpotifyPlaylistTracks();
@@ -848,7 +884,6 @@
         return null;
     }
 
-    // Açık Spotify cihazlarını (Telefon, PC vb.) bul
     async function fetchSpotifyDevices(notifyUser = false) {
         const token = await getValidSpotifyToken();
         if (!token) return null;
@@ -867,7 +902,7 @@
                 if (notifyUser) {
                     showAlert("Açık Spotify cihazı bulunamadı! Telefonunuzda Spotify'ı açıp 1 sn müzik oynatın.", "warn");
                 }
-                setDiagLog("Uyarı: Spotify'da aktif cihaz görünmüyor. Telefonunuzda Spotify uygulamasını açık tutun.", true);
+                setDiagLog("Uyarı: Aktif Spotify cihazı yok. Telefonunuzda Spotify uygulamasını açık tutun.", true);
                 return null;
             }
 
@@ -931,7 +966,7 @@
                     ? t.album.images[t.album.images.length - 1].url
                     : null;
                 return {
-                    id: t.id || `sp_${idx}`,
+                    id: String(t.id || `sp_${idx}`),
                     uri: t.uri,
                     title: t.name,
                     artist: (t.artists || []).map(a => a.name).join(", "),
@@ -991,8 +1026,48 @@
         }
     }
 
-    // Seçilen şarkıyı doğrudan aktif Spotify cihazının kuyruğuna gönder
-    async function pushTrackToSpotifyQueue(trackUri) {
+    // Seçilen şarkıyı doğrudan Spotify cihazında ANINDA başlat (PUT /me/player/play)
+    async function playTrackNowOnSpotify(trackUri, retried = false) {
+        const token = await getValidSpotifyToken();
+        if (!token || !trackUri) return false;
+
+        let deviceId = selectedSpotifyDeviceId;
+        if (!deviceId) {
+            deviceId = await fetchSpotifyDevices(false);
+        }
+
+        const url = new URL("https://api.spotify.com/v1/me/player/play");
+        if (deviceId) url.searchParams.set("device_id", deviceId);
+
+        try {
+            const resp = await fetch(url.toString(), {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ uris: [trackUri] })
+            });
+
+            if (resp.status === 204 || resp.ok) {
+                setTimeout(syncSpotifyNowPlaying, 600);
+                return true;
+            }
+            if (resp.status === 404 && !retried) {
+                selectedSpotifyDeviceId = "";
+                const newDev = await fetchSpotifyDevices(false);
+                if (newDev) return playTrackNowOnSpotify(trackUri, true);
+                showAlert("Aktif Spotify cihazı bulunamadı! Telefonda Spotify uygulamasını açıp 1 sn şarkı başlatın.", "warn");
+                setDiagLog("Hata 404: Aktif cihaz yok. Telefonda Spotify'ı açın.", true);
+            } else if (resp.status === 403) {
+                showAlert("Spotify uzaktan çalma komutu için Premium hesap gereklidir.", "warn");
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    // Seçilen şarkıyı Spotify cihazının kuyruğuna ekle (POST /me/player/queue)
+    async function pushTrackToSpotifyQueue(trackUri, retried = false) {
         const token = await getValidSpotifyToken();
         if (!token || !trackUri) return false;
 
@@ -1010,11 +1085,13 @@
                 method: "POST",
                 headers: { Authorization: `Bearer ${token}` }
             });
-            if (resp.status === 204 || resp.ok) {
-                return true;
-            } else if (resp.status === 404) {
-                showAlert("Telefonunuzda açık Spotify cihazı bulunamadı! Spotify'ı açıp 'Cihazları Tara'ya basın.", "warn");
-                setDiagLog("Hata 404: Aktif cihaz bulunamadı. Telefonda Spotify uygulamasını açın.", true);
+            if (resp.status === 204 || resp.ok) return true;
+            if (resp.status === 404 && !retried) {
+                selectedSpotifyDeviceId = "";
+                const newDev = await fetchSpotifyDevices(false);
+                if (newDev) return pushTrackToSpotifyQueue(trackUri, true);
+                showAlert("Aktif Spotify cihazı bulunamadı! Telefonda Spotify uygulamasını açın.", "warn");
+                setDiagLog("Hata 404: Aktif cihaz bulunamadı.", true);
             } else if (resp.status === 403) {
                 showAlert("Spotify uzaktan kuyruk komutu için Premium hesap gereklidir.", "warn");
             }
@@ -1029,18 +1106,19 @@
         const url = new URL("https://api.spotify.com/v1/me/player/next");
         if (selectedSpotifyDeviceId) url.searchParams.set("device_id", selectedSpotifyDeviceId);
 
-        const resp = await fetch(url.toString(), {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        if (resp.status === 204 || resp.ok) {
-            setTimeout(syncSpotifyNowPlaying, 700);
-            return true;
-        }
+        try {
+            const resp = await fetch(url.toString(), {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (resp.status === 204 || resp.ok) {
+                setTimeout(syncSpotifyNowPlaying, 700);
+                return true;
+            }
+        } catch (e) {}
         return false;
     }
 
-    // Telefondaki Spotify'da gerçekte ne çalıyorsa MBox ekranını ona göre günceller
     async function syncSpotifyNowPlaying() {
         const token = await getValidSpotifyToken();
         if (!token) return;
@@ -1048,16 +1126,20 @@
             const resp = await fetch("https://api.spotify.com/v1/me/player/currently-playing", {
                 headers: { Authorization: `Bearer ${token}` }
             });
+            if (resp.status === 204) {
+                spotifyIsPlaying = false;
+                renderActiveCafe();
+                return;
+            }
             if (resp.status === 200) {
                 const data = await resp.json();
                 if (data && data.item) {
                     const st = cafeStates["cafe2"];
                     spotifyIsPlaying = Boolean(data.is_playing);
-                    const incomingId = data.item.id;
+                    const incomingId = String(data.item.id);
 
-                    // Eğer Spotify gerçekte sıradaki müşteri isteğine geçtiyse MBox kuyruğundan düşür
-                    let reqName = st.currentTrack.id === incomingId ? st.currentTrack.requestedBy : null;
-                    const qIdx = st.queue.findIndex(q => q.id === incomingId);
+                    let reqName = String(st.currentTrack.id) === incomingId ? st.currentTrack.requestedBy : null;
+                    const qIdx = st.queue.findIndex(q => String(q.id) === incomingId);
                     if (qIdx !== -1) {
                         reqName = st.queue[qIdx].requestedBy;
                         st.queue.splice(qIdx, 1);
@@ -1125,8 +1207,9 @@
     }
 
     function formatTime(sec) {
-        const m = Math.floor(sec / 60);
-        const s = Math.floor(sec % 60);
+        const sVal = Math.max(0, Math.floor(sec || 0));
+        const m = Math.floor(sVal / 60);
+        const s = sVal % 60;
         return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
@@ -1234,6 +1317,8 @@
         }
 
         if (cafe.spotifyPlaylistId) {
+            const cb = document.getElementById("instant-play-toggle");
+            if (cb) cb.checked = spotifyInstantPlay;
             fetchSpotifyDevices(false);
             syncSpotifyNowPlaying();
         }
@@ -1253,17 +1338,17 @@
         renderHome();
     }
 
-    // --- PLAK & OYNATICI (Sadece Yerel Demo Kafeler İçin) ---
+    // --- PLAK & OYNATICI (Sadece Demo Kafeler İçin) ---
     function advanceCafeTrack(cafeId, withAnimation = false) {
         const cafe = cafesConfig.find(c => c.id === cafeId);
-        if (cafe.spotifyPlaylistId) return; // Spotify kafesi kendi kafasına göre atlamaz!
+        if (!cafe || cafe.spotifyPlaylistId) return;
 
         const st = cafeStates[cafeId];
         let nextTrack;
         if (st.queue.length > 0) {
             nextTrack = st.queue.shift();
         } else {
-            const others = cafe.catalog.filter(s => s.id !== st.currentTrack.id);
+            const others = cafe.catalog.filter(s => String(s.id) !== String(st.currentTrack.id));
             const pool = others.length > 0 ? others : cafe.catalog;
             const rnd = pool[Math.floor(Math.random() * pool.length)];
             nextTrack = { ...rnd, requestedBy: null };
@@ -1316,29 +1401,42 @@
             return;
         }
 
-        if (st.currentTrack.id === songId || st.queue.some(q => q.id === songId)) {
+        if (String(st.currentTrack.id) === String(songId) || st.queue.some(q => String(q.id) === String(songId))) {
             showAlert("Bu şarkı şu an çalıyor veya zaten sırada.", "warn");
             return;
         }
 
-        const song = cafe.catalog.find(s => s.id === songId);
+        const song = cafe.catalog.find(s => String(s.id) === String(songId));
         if (!song) return;
 
+        // SPOTIFY KAFESİ (Pilot Kafe 2)
         if (cafe.spotifyPlaylistId && song.uri) {
-            const spotifySent = await pushTrackToSpotifyQueue(song.uri);
-            if (!spotifySent) {
-                return; // Cihaz aktif değilse sıraya ekleme, kullanıcıyı uyar
-            }
-            st.queue.push({ ...song, requestedBy: currentUser.name });
-            if (!hasCafeManageRight(cafe)) {
-                localStorage.setItem(`mbox_last_pick_${currentUser.email}`, Date.now().toString());
-            }
             closeModals();
-            showAlert(`🟢 "${song.title}" telefonunuzdaki Spotify sırasına eklendi! Mevcut parça bitince (veya 'Sıradakine Geç' dediğinizde) çalacak.`, "info");
-            renderActiveCafe();
-            return;
+            if (spotifyInstantPlay) {
+                const played = await playTrackNowOnSpotify(song.uri);
+                if (!played) return;
+                st.currentTrack = { ...song, requestedBy: currentUser.name };
+                st.elapsed = 0;
+                if (!hasCafeManageRight(cafe)) {
+                    localStorage.setItem(`mbox_last_pick_${currentUser.email}`, Date.now().toString());
+                }
+                showAlert(`🟢 "${song.title}" telefonunuzdaki Spotify'da başlatıldı!`, "info");
+                renderActiveCafe();
+                return;
+            } else {
+                const queued = await pushTrackToSpotifyQueue(song.uri);
+                if (!queued) return;
+                st.queue.push({ ...song, requestedBy: currentUser.name });
+                if (!hasCafeManageRight(cafe)) {
+                    localStorage.setItem(`mbox_last_pick_${currentUser.email}`, Date.now().toString());
+                }
+                showAlert(`🟢 "${song.title}" telefonunuzdaki Spotify sırasına eklendi!`, "info");
+                renderActiveCafe();
+                return;
+            }
         }
 
+        // DEMO KAFELER (Pilot Kafe 1 ve 3)
         const waitTotal = Math.max(0, SAMPLE_DURATION - st.elapsed) + (st.queue.length * SAMPLE_DURATION);
         st.queue.push({ ...song, requestedBy: currentUser.name });
 
@@ -1388,13 +1486,32 @@
         showAlert("Yetkili müdahalesi: Sıradaki parçaya geçildi.", "info");
     }
 
+    async function adminPlayQueuedNow(index) {
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        if (!hasCafeManageRight(cafe)) return;
+        const st = cafeStates[activeCafeId];
+        const item = st.queue[index];
+        if (!item) return;
+
+        if (cafe.spotifyPlaylistId && item.uri) {
+            const played = await playTrackNowOnSpotify(item.uri);
+            if (played) {
+                st.queue.splice(index, 1);
+                st.currentTrack = { ...item };
+                st.elapsed = 0;
+                showAlert(`🟢 "${item.title}" telefonda anında başlatıldı!`, "info");
+                renderActiveCafe();
+            }
+        }
+    }
+
     function adminRemoveFromQueue(index) {
         const cafe = cafesConfig.find(c => c.id === activeCafeId);
         if (!hasCafeManageRight(cafe)) return;
         const st = cafeStates[activeCafeId];
         const removed = st.queue.splice(index, 1)[0];
         if (removed) {
-            showAlert(`"${removed.title}" MBox görünümünden kaldırıldı.`, "warn");
+            showAlert(`"${removed.title}" sıradan kaldırıldı.`, "warn");
             renderActiveCafe();
         }
     }
@@ -1601,13 +1718,13 @@
         if (canManage) {
             mgrPanel.classList.remove("hidden");
             if (cafe.spotifyPlaylistId) {
-                browserAudioBtn.classList.add("hidden"); // Spotify modunda ses telefon/PC Spotify uygulamasından çıkar
+                browserAudioBtn.classList.add("hidden");
                 spBox.classList.remove("hidden");
                 const hasToken = Boolean(localStorage.getItem("spotify_access_token"));
                 const spStatus = document.getElementById("spotify-conn-status");
                 const spBtn = document.getElementById("spotify-connect-btn");
                 if (hasToken) {
-                    spStatus.textContent = "✅ Spotify bağlı! Seçilen şarkılar doğrudan seçili Spotify cihazının sırasına gider.";
+                    spStatus.textContent = "✅ Spotify bağlı! Seçilen şarkılar doğrudan seçili Spotify cihazına gider.";
                     spStatus.style.color = "#1db954";
                     spBtn.textContent = "🔄 Yeniden Bağla";
                 } else {
@@ -1633,8 +1750,11 @@
             queueListEl.innerHTML = st.queue.map((item, i) => {
                 const w = formatTime(acc);
                 acc += (item.durationSec || SAMPLE_DURATION);
+                const playNowBtn = (canManage && cafe.spotifyPlaylistId && item.uri)
+                    ? `<button class="btn-small" style="background:rgba(29,185,84,0.2); color:var(--spotify); margin-left:6px;" onclick="adminPlayQueuedNow(${i})">▶ Çal</button>`
+                    : "";
                 const removeBtn = canManage
-                    ? `<button class="btn-small" style="background:rgba(239,68,68,0.2); color:var(--danger); margin-left:8px;" onclick="adminRemoveFromQueue(${i})">Kaldır</button>`
+                    ? `<button class="btn-small" style="background:rgba(239,68,68,0.2); color:var(--danger); margin-left:6px;" onclick="adminRemoveFromQueue(${i})">Kaldır</button>`
                     : "";
                 return `
                     <div class="queue-item">
@@ -1644,6 +1764,7 @@
                         </div>
                         <div style="display:flex; align-items:center;">
                             <span style="color:var(--accent); font-weight:600;">~${w}</span>
+                            ${playNowBtn}
                             ${removeBtn}
                         </div>
                     </div>
@@ -1678,9 +1799,9 @@
             : "Üyeler 5 dakikada 1 şarkı seçebilir";
 
         document.getElementById("catalog-list").innerHTML = cafe.catalog.map(song => {
-            const isPlaying = st.currentTrack.id === song.id;
-            const isQueued = st.queue.some(q => q.id === song.id);
-            let label = "Seç";
+            const isPlaying = String(st.currentTrack.id) === String(song.id);
+            const isQueued = st.queue.some(q => String(q.id) === String(song.id));
+            let label = (cafe.spotifyPlaylistId && spotifyInstantPlay) ? "Çal" : "Seç";
             let disabled = false;
             if (isPlaying) { label = "Çalıyor"; disabled = true; }
             else if (isQueued) { label = "Sırada"; disabled = true; }
@@ -1700,7 +1821,7 @@
                             <div style="font-size:0.78rem; color:var(--muted);">${song.artist} • ${durText}</div>
                         </div>
                     </div>
-                    <button class="song-pick-btn" onclick="selectSong('${song.id}')" ${disabled ? "disabled" : ""}>${label}</button>
+                    <button class="song-pick-btn" onclick="selectSong('${String(song.id)}')" ${disabled ? "disabled" : ""}>${label}</button>
                 </div>
             `;
         }).join("");
@@ -1825,7 +1946,7 @@
         if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
     }
 
-    // 1 Saniyelik Zamanlayıcı (Spotify kafesi kendi kendine atlamaz, sadece süreyi akıtır)
+    // 1 Saniyelik Zamanlayıcı (Spotify kafesi kendi kendine atlamaz)
     setInterval(() => {
         cafesConfig.forEach(c => {
             const st = cafeStates[c.id];
