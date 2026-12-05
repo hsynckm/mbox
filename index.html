@@ -3,15 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MBox - Sanal Müzik Kutusu</title>
+    <title>MBox - Çoklu Mekan Sanal Müzik Kutusu</title>
+    <!-- Leaflet.js Harita Kütüphanesi (Ücretsiz OpenStreetMap) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         :root {
             --bg: #0b0d12;
             --card: #151922;
-            --jukebox-body: #1c212e;
             --accent: #f59e0b;
             --accent-glow: rgba(245, 158, 11, 0.35);
-            --neon-blue: #38bdf8;
+            --blue: #38bdf8;
             --text: #f3f4f6;
             --muted: #9ca3af;
             --success: #10b981;
@@ -30,9 +32,9 @@
             background-color: var(--bg);
             color: var(--text);
             padding: 16px;
-            max-width: 540px;
+            max-width: 560px;
             margin: 0 auto;
-            padding-bottom: 60px;
+            padding-bottom: 70px;
             overflow-x: hidden;
         }
 
@@ -44,10 +46,28 @@
             padding-bottom: 14px;
             border-bottom: 1px solid var(--border);
             margin-bottom: 18px;
+            gap: 10px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
         }
 
         .brand h1 {
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             font-weight: 800;
             letter-spacing: 1px;
             color: var(--accent);
@@ -55,20 +75,21 @@
         }
 
         .brand p {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: var(--muted);
         }
 
         .user-pill {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             background: var(--card);
             border: 1px solid var(--border);
             padding: 6px 12px;
             border-radius: 99px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .user-pill span.dot {
@@ -83,11 +104,32 @@
             box-shadow: 0 0 8px var(--success);
         }
 
-        /* Uyarı Bildirimi */
+        .user-pill.super-admin {
+            border-color: var(--accent);
+            background: rgba(245, 158, 11, 0.14);
+        }
+
+        .user-pill.sub-admin {
+            border-color: var(--blue);
+            background: rgba(56, 189, 248, 0.14);
+        }
+
+        .role-badge {
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 5px;
+            text-transform: uppercase;
+        }
+
+        .role-super { background: var(--accent); color: #000; }
+        .role-sub { background: var(--blue); color: #000; }
+
+        /* Bildirim Bandı */
         .alert {
             padding: 10px 14px;
             border-radius: 10px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             margin-bottom: 14px;
             display: none;
             animation: fadeIn 0.25s ease;
@@ -96,33 +138,102 @@
         .alert.info {
             background: rgba(16, 185, 129, 0.15);
             color: var(--success);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            border: 1px solid rgba(16, 185, 129, 0.35);
             display: block;
         }
 
         .alert.warn {
             background: rgba(239, 68, 68, 0.15);
             color: var(--danger);
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            border: 1px solid rgba(239, 68, 68, 0.35);
             display: block;
         }
 
-        /* SANAL MÜZİK KUTUSU (JUKEBOX) GÖVDESİ */
+        /* ANA SAYFA: MEKAN LİSTESİ */
+        .home-hero {
+            text-align: center;
+            padding: 12px 10px 18px;
+        }
+
+        .home-hero h2 {
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .home-hero p {
+            font-size: 0.84rem;
+            color: var(--muted);
+        }
+
+        .cafe-card {
+            background: linear-gradient(145deg, #181d28 0%, #12161f 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cafe-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .cafe-card-info h3 {
+            font-size: 1.05rem;
+            color: #fff;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cafe-concept {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .cafe-now-mini {
+            font-size: 0.76rem;
+            color: var(--accent);
+            background: rgba(245, 158, 11, 0.1);
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 8px;
+        }
+
+        .cafe-gps-tag {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .cafe-arrow {
+            font-size: 1.3rem;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* SANAL MÜZİK KUTUSU (JUKEBOX) */
         .jukebox-cabinet {
             background: linear-gradient(180deg, #232938 0%, #141821 100%);
             border: 2px solid #333c4f;
             border-radius: 28px 28px 18px 18px;
-            padding: 20px 18px;
+            padding: 18px 16px;
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(245, 158, 11, 0.08);
-            position: relative;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
-        /* Neon Kemer Işığı */
         .jukebox-arch {
             border: 2px solid var(--accent);
             border-radius: 140px 140px 16px 16px;
-            padding: 22px 16px 18px;
+            padding: 20px 14px 16px;
             background: radial-gradient(circle at center, #1f2636 0%, #0e1118 100%);
             box-shadow: 0 0 18px var(--accent-glow), inset 0 0 24px rgba(0,0,0,0.8);
             text-align: center;
@@ -131,67 +242,49 @@
         }
 
         .jukebox-label {
-            font-size: 0.7rem;
-            letter-spacing: 3px;
+            font-size: 0.68rem;
+            letter-spacing: 2.5px;
             text-transform: uppercase;
             color: var(--accent);
             font-weight: 700;
-            margin-bottom: 14px;
-        }
-
-        /* Plak Sahnesi & Değişim Animasyonu */
-        .turntable-stage {
-            position: relative;
-            height: 170px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             margin-bottom: 12px;
         }
 
+        .turntable-stage {
+            position: relative;
+            height: 162px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
         .vinyl-disc {
-            width: 154px;
-            height: 154px;
+            width: 148px;
+            height: 148px;
             border-radius: 50%;
-            background: repeating-radial-gradient(
-                #111 0,
-                #111 3px,
-                #1e1e24 4px,
-                #111 5px
-            );
+            background: repeating-radial-gradient(#111 0, #111 3px, #1e1e24 4px, #111 5px);
             border: 3px solid #2c3240;
             box-shadow: 0 8px 24px rgba(0,0,0,0.75);
             display: flex;
             justify-content: center;
             align-items: center;
             position: relative;
-            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
         }
 
-        .vinyl-disc.spinning {
-            animation: spinRecord 6s linear infinite;
-        }
-
-        .vinyl-disc.ejecting {
-            transform: translateX(180px) rotate(90deg) scale(0.7);
-            opacity: 0;
-        }
-
-        .vinyl-disc.inserting {
-            transform: translateX(-180px) rotate(-90deg) scale(0.7);
-            opacity: 0;
-        }
+        .vinyl-disc.spinning { animation: spinRecord 6s linear infinite; }
+        .vinyl-disc.ejecting { transform: translateX(180px) rotate(90deg) scale(0.7); opacity: 0; }
+        .vinyl-disc.inserting { transform: translateX(-180px) rotate(-90deg) scale(0.7); opacity: 0; }
 
         .vinyl-center {
-            width: 58px;
-            height: 58px;
+            width: 54px;
+            height: 54px;
             border-radius: 50%;
             background: var(--accent);
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 4px;
             border: 2px solid #fff;
             transition: background 0.4s ease;
         }
@@ -204,25 +297,22 @@
             border: 1px solid rgba(255,255,255,0.4);
         }
 
-        /* Pikap İğne Kolu */
         .tonearm {
             position: absolute;
             right: 26px;
-            top: 10px;
+            top: 8px;
             width: 8px;
-            height: 95px;
+            height: 90px;
             background: linear-gradient(90deg, #9ca3af, #e5e7eb, #6b7280);
             border-radius: 4px;
             transform-origin: top center;
             transform: rotate(24deg);
-            transition: transform 0.5s ease;
+            transition: transform 0.45s ease;
             box-shadow: 0 4px 10px rgba(0,0,0,0.6);
             z-index: 3;
         }
 
-        .tonearm.lifted {
-            transform: rotate(0deg);
-        }
+        .tonearm.lifted { transform: rotate(0deg); }
 
         .tonearm::before {
             content: "";
@@ -236,7 +326,6 @@
             border: 2px solid #9ca3af;
         }
 
-        /* Şarkı Bilgisi */
         .now-badge {
             display: inline-block;
             font-size: 0.68rem;
@@ -248,31 +337,16 @@
             margin-bottom: 6px;
         }
 
-        .track-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #fff;
-        }
-
-        .track-artist {
-            font-size: 0.85rem;
-            color: var(--muted);
-            margin-top: 2px;
-        }
-
-        .requested-by {
-            font-size: 0.78rem;
-            color: var(--success);
-            margin-top: 4px;
-            min-height: 18px;
-        }
+        .track-title { font-size: 1.12rem; font-weight: 700; color: #fff; }
+        .track-artist { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+        .requested-by { font-size: 0.78rem; color: var(--success); margin-top: 4px; min-height: 18px; }
 
         .progress-container {
             width: 100%;
             height: 6px;
             background: #252b38;
             border-radius: 3px;
-            margin-top: 12px;
+            margin-top: 10px;
             overflow: hidden;
         }
 
@@ -291,47 +365,59 @@
             margin-top: 5px;
         }
 
-        /* Ana Şarkı Seç Butonu */
-        .main-cta-wrap {
-            margin-top: 16px;
+        .gps-status-bar {
+            margin-top: 10px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .btn-jukebox-select {
             width: 100%;
-            padding: 15px 20px;
-            font-size: 1.05rem;
+            margin-top: 14px;
+            padding: 15px 18px;
+            font-size: 1.02rem;
             font-weight: 800;
-            letter-spacing: 0.5px;
             color: #0b0d12;
             background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
             border: none;
             border-radius: 14px;
             cursor: pointer;
             box-shadow: 0 6px 20px var(--accent-glow);
-            transition: transform 0.15s ease, box-shadow 0.2s ease;
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
-        .btn-jukebox-select:active {
-            transform: scale(0.98);
-        }
-
-        .btn-jukebox-select.cooldown-active {
+        .btn-jukebox-select.disabled-state {
             background: #262c3a;
             color: var(--muted);
             box-shadow: none;
         }
 
-        /* Sıra Kartı */
+        /* KARTLAR & YÖNETİM PANELLERİ */
         .card {
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 14px;
             padding: 14px 16px;
             margin-bottom: 14px;
+        }
+
+        .card.admin-panel-card {
+            border-color: rgba(56, 189, 248, 0.45);
+            background: linear-gradient(180deg, #16202e 0%, #131822 100%);
+        }
+
+        .card.super-panel-card {
+            border-color: rgba(245, 158, 11, 0.5);
+            background: linear-gradient(180deg, #221c14 0%, #141822 100%);
         }
 
         .section-title {
@@ -351,25 +437,12 @@
             background: var(--bg);
             border-radius: 10px;
             margin-bottom: 8px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             border-left: 3px solid var(--accent);
         }
 
-        /* Kafe Ses Sistemi Kontrol Çubuğu */
-        .cafe-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            background: #11151d;
-            border: 1px dashed var(--border);
-            padding: 10px 12px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-        }
-
         .btn-small {
-            padding: 7px 12px;
+            padding: 7px 11px;
             border-radius: 8px;
             border: none;
             font-weight: 600;
@@ -377,32 +450,83 @@
             cursor: pointer;
         }
 
-        /* AÇILIR PENCERELER (MODAL) */
+        .admin-btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Harita Alanı */
+        #cafe-map {
+            width: 100%;
+            height: 230px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin: 10px 0;
+            z-index: 1;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .input-row input {
+            flex: 1;
+            padding: 9px 11px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.85rem;
+        }
+
+        .subadmin-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--blue);
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 0.76rem;
+            margin: 4px 4px 0 0;
+        }
+
+        .subadmin-chip button {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* MODALLAR */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(5, 7, 10, 0.82);
+            background: rgba(5, 7, 10, 0.84);
             backdrop-filter: blur(4px);
             display: none;
             justify-content: center;
             align-items: flex-end;
-            z-index: 50;
+            z-index: 100;
         }
 
-        .modal-backdrop.open {
-            display: flex;
-        }
+        .modal-backdrop.open { display: flex; }
 
         .modal-sheet {
             background: var(--card);
             border-top: 2px solid var(--accent);
             border-radius: 22px 22px 0 0;
             width: 100%;
-            max-width: 540px;
+            max-width: 560px;
             max-height: 82vh;
             padding: 20px 18px 28px;
             overflow-y: auto;
-            animation: slideUp 0.28s ease;
+            animation: slideUp 0.25s ease;
         }
 
         .modal-header {
@@ -425,17 +549,8 @@
             cursor: pointer;
         }
 
-        .form-group {
-            margin-bottom: 12px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin-bottom: 5px;
-        }
-
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
         .form-group input {
             width: 100%;
             padding: 11px 12px;
@@ -443,15 +558,10 @@
             border: 1px solid var(--border);
             border-radius: 10px;
             color: var(--text);
-            font-size: 0.95rem;
+            font-size: 0.92rem;
         }
 
-        .auth-tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
+        .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
         .auth-tab {
             flex: 1;
             padding: 9px;
@@ -462,7 +572,6 @@
             font-weight: 600;
             cursor: pointer;
         }
-
         .auth-tab.active {
             border-color: var(--accent);
             color: var(--accent);
@@ -476,10 +585,7 @@
             padding: 12px 0;
             border-bottom: 1px solid var(--border);
         }
-
-        .song-item:last-child {
-            border-bottom: none;
-        }
+        .song-item:last-child { border-bottom: none; }
 
         .song-pick-btn {
             background: var(--accent);
@@ -490,106 +596,133 @@
             font-weight: 700;
             cursor: pointer;
         }
-
         .song-pick-btn:disabled {
             background: #282e3c;
             color: var(--muted);
             cursor: not-allowed;
         }
 
-        @keyframes spinRecord {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
+        .hidden { display: none !important; }
 
-        @keyframes slideUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
+        @keyframes spinRecord { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
 <body>
 
     <header>
-        <div class="brand">
-            <h1>MBox</h1>
-            <p>Pilot Kafe • Dijital Müzik Kutusu</p>
+        <div class="brand-wrap">
+            <button class="back-btn hidden" id="back-home-btn" onclick="goHome()">← Kafeler</button>
+            <div class="brand">
+                <h1 id="header-title">MBox</h1>
+                <p id="header-subtitle">Mekanını Seç, Müziğe Katıl</p>
+            </div>
         </div>
-        <div class="user-pill" id="user-pill-btn">
+        <div class="user-pill" id="user-pill-btn" onclick="openAuthModal(false)">
             <span class="dot"></span>
             <span id="user-pill-text">Giriş Yap / Üye Ol</span>
         </div>
     </header>
 
     <div id="status-alert" class="alert"></div>
-
-    <!-- Gerçek Ses Oynatıcı -->
     <audio id="audio-player" preload="auto"></audio>
 
-    <!-- SANAL MÜZİK KUTUSU (JUKEBOX) -->
-    <div class="jukebox-cabinet">
-        <div class="jukebox-arch">
-            <div class="jukebox-label">★ MBOX JUKEBOX SYSTEM ★</div>
+    <!-- EKRAN 1: ANA SAYFA (KAFE LİSTESİ) -->
+    <div id="home-view">
+        <div class="home-hero">
+            <h2>Bulunduğun Kafeyi Seç</h2>
+            <p>Her mekanın kendi onaylı şarkı listesi ve canlı sırası vardır.</p>
+        </div>
+        <div id="cafe-list-container"></div>
+    </div>
 
-            <!-- Dönen Plak & Pikap Kolu -->
-            <div class="turntable-stage">
-                <div class="tonearm" id="tonearm"></div>
-                <div class="vinyl-disc spinning" id="vinyl-disc">
-                    <div class="vinyl-center" id="vinyl-center">
-                        <div class="vinyl-hole"></div>
+    <!-- EKRAN 2: SEÇİLİ KAFE JUKEBOX EKRANI -->
+    <div id="cafe-view" class="hidden">
+        <div class="jukebox-cabinet">
+            <div class="jukebox-arch">
+                <div class="jukebox-label" id="jukebox-cafe-banner">★ MBOX JUKEBOX ★</div>
+
+                <div class="turntable-stage">
+                    <div class="tonearm" id="tonearm"></div>
+                    <div class="vinyl-disc spinning" id="vinyl-disc">
+                        <div class="vinyl-center" id="vinyl-center">
+                            <div class="vinyl-hole"></div>
+                        </div>
                     </div>
+                </div>
+
+                <span class="now-badge" id="play-status-badge">OTOMATİK KAFE AKIŞI</span>
+                <div class="track-title" id="current-title">-</div>
+                <div class="track-artist" id="current-artist">-</div>
+                <div class="requested-by" id="requested-by"></div>
+
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="time-row">
+                    <span id="elapsed-time">0:00</span>
+                    <span id="total-time">0:40</span>
+                </div>
+
+                <div class="gps-status-bar">
+                    <span id="gps-distance-text">📍 Konum kontrol ediliyor...</span>
+                    <button class="btn-small" style="background:#262c3a; color:var(--text); padding:4px 8px; font-size:0.7rem;" onclick="refreshUserGPS()">Konumu Yenile</button>
                 </div>
             </div>
 
-            <span class="now-badge" id="play-status-badge">OTOMATİK KAFE AKIŞI</span>
-            <div class="track-title" id="current-title">Yükleniyor...</div>
-            <div class="track-artist" id="current-artist">-</div>
-            <div class="requested-by" id="requested-by"></div>
-
-            <div class="progress-container">
-                <div class="progress-bar" id="progress-bar"></div>
-            </div>
-            <div class="time-row">
-                <span id="elapsed-time">0:00</span>
-                <span id="total-time">0:40</span>
-            </div>
-        </div>
-
-        <!-- Ortada Tek Net Eylem Tuşu -->
-        <div class="main-cta-wrap">
-            <button class="btn-jukebox-select" id="open-catalog-btn">
+            <button class="btn-jukebox-select" id="open-catalog-btn" onclick="openCatalogModal()">
                 <span>🎵</span>
                 <span id="cta-btn-text">Şarkı Seç (Listeyi Aç)</span>
             </button>
         </div>
+
+        <!-- İstek Sırası -->
+        <div class="card">
+            <div class="section-title">
+                <span>⏳ Sıradaki İstekler (<span id="queue-count">0</span>)</span>
+                <span id="wait-estimate" style="font-size:0.78rem; color:var(--accent);">Sıra boş</span>
+            </div>
+            <div id="queue-list"></div>
+        </div>
+
+        <!-- KAFE YÖNETİCİSİ PANELİ (Süper Admin + O Kafenin Yardımcı Admini Görür) -->
+        <div class="card admin-panel-card hidden" id="cafe-manager-panel">
+            <div class="section-title">
+                <span style="color:var(--blue);">🎛️ Kafe Müzik Yönetimi (Yetkili)</span>
+            </div>
+            <div class="admin-btn-row">
+                <button class="btn-small" id="audio-toggle-btn" style="background:var(--success); color:#000;" onclick="toggleCafeAudio()">🔊 Kafe Sesini Başlat</button>
+                <button class="btn-small" style="background:#374151; color:#fff;" onclick="adminSkipTrack()">⏭️ Sıradakine Geç</button>
+            </div>
+        </div>
+
+        <!-- SÜPER ADMİN PANELİ (Sadece hsynckm@gmail.com Görür) -->
+        <div class="card super-panel-card hidden" id="super-admin-panel">
+            <div class="section-title">
+                <span style="color:var(--accent);">👑 Süper Admin: GPS & Yardımcı Admin</span>
+            </div>
+            <p style="font-size:0.78rem; color:var(--muted);">Haritaya tıklayarak kafenin merkezini belirle (150m çember aktif olur):</p>
+            
+            <div id="cafe-map"></div>
+            
+            <div class="admin-btn-row" style="margin-bottom:14px;">
+                <button class="btn-small" style="background:var(--accent); color:#000;" onclick="setCafeCoordsFromMyGPS()">📍 Mevcut GPS Konumumu Ata</button>
+                <span id="assigned-coords-label" style="font-size:0.75rem; color:var(--muted); align-self:center;"></span>
+            </div>
+
+            <div style="border-top:1px solid var(--border); padding-top:12px;">
+                <label style="font-size:0.8rem; color:var(--text); font-weight:600;">Bu Kafeye Yardımcı Admin Ata (E-posta):</label>
+                <div class="input-row">
+                    <input type="email" id="subadmin-email-input" placeholder="kafeyoneticisi@mail.com">
+                    <button class="btn-small" style="background:var(--blue); color:#000;" onclick="addSubAdmin()">Yetki Ver</button>
+                </div>
+                <div id="subadmin-list" style="margin-top:8px;"></div>
+            </div>
+        </div>
     </div>
 
-    <!-- İstek Sırası Özeti -->
-    <div class="card">
-        <div class="section-title">
-            <span>⏳ Sıradaki İstekler (<span id="queue-count">0</span>)</span>
-            <span id="wait-estimate" style="font-size:0.78rem; color:var(--accent);">Sıra boş</span>
-        </div>
-        <div id="queue-list">
-            <p style="font-size:0.8rem; color:var(--muted);">Şu an bekleyen istek yok. Seçtiğin parça sıradaki ilk parça olur.</p>
-        </div>
-    </div>
-
-    <!-- Kafe Ses Sistemi Kontrol Çubuğu (Test İçin) -->
-    <div class="cafe-bar">
-        <span style="color:var(--muted);">🔊 Kafe Hoparlör Testi:</span>
-        <div style="display:flex; gap:6px;">
-            <button class="btn-small" id="audio-toggle-btn" style="background:var(--success); color:#000;">Sesi Aç</button>
-            <button class="btn-small" id="skip-btn" style="background:#374151; color:#fff;">⏭️ Değiştir</button>
-        </div>
-    </div>
-
-    <!-- MODAL 1: ÜYELİK / GİRİŞ PENCERESİ -->
+    <!-- MODAL 1: ÜYELİK / GİRİŞ -->
     <div class="modal-backdrop" id="auth-modal">
         <div class="modal-sheet">
             <div class="modal-header">
@@ -599,7 +732,8 @@
 
             <div id="logged-in-panel" style="display:none; text-align:center; padding:10px 0;">
                 <p style="font-size:1rem; margin-bottom:6px;">Hoş geldin, <strong id="profile-name-display" style="color:var(--accent);"></strong></p>
-                <p style="font-size:0.82rem; color:var(--muted); margin-bottom:16px;" id="profile-email-display"></p>
+                <p style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;" id="profile-email-display"></p>
+                <p style="font-size:0.8rem; color:var(--blue); margin-bottom:16px;" id="profile-role-display"></p>
                 <button class="btn-small" onclick="logoutUser()" style="background:var(--danger); color:#fff; padding:10px 18px;">Çıkış Yap</button>
             </div>
 
@@ -615,8 +749,8 @@
                         <input type="text" id="reg-name" placeholder="Örn: Hüseyin" required>
                     </div>
                     <div class="form-group">
-                        <label>E-posta veya Telefon</label>
-                        <input type="text" id="reg-email" placeholder="ornek@mail.com" required>
+                        <label>E-posta Adresin</label>
+                        <input type="email" id="reg-email" placeholder="ornek@mail.com" required>
                     </div>
                     <div class="form-group">
                         <label>Şifre</label>
@@ -627,8 +761,8 @@
 
                 <form id="login-form" style="display:none;">
                     <div class="form-group">
-                        <label>E-posta veya Telefon</label>
-                        <input type="text" id="login-email" placeholder="ornek@mail.com" required>
+                        <label>E-posta Adresin</label>
+                        <input type="email" id="login-email" placeholder="ornek@mail.com" required>
                     </div>
                     <div class="form-group">
                         <label>Şifre</label>
@@ -645,8 +779,8 @@
         <div class="modal-sheet">
             <div class="modal-header">
                 <div>
-                    <h3>🎶 Şarkı Seç</h3>
-                    <span style="font-size:0.75rem; color:var(--muted);">Her üye 5 dakikada 1 şarkı seçebilir</span>
+                    <h3 id="catalog-modal-title">🎶 Şarkı Seç</h3>
+                    <span style="font-size:0.75rem; color:var(--muted);" id="catalog-rule-hint">Üyeler 5 dakikada 1 şarkı seçebilir</span>
                 </div>
                 <button class="close-btn" onclick="closeModals()">✕</button>
             </div>
@@ -655,34 +789,103 @@
     </div>
 
 <script>
-    // --- YAPILANDIRMA ---
-    const COOLDOWN_SECONDS = 300; // 5 Dakika (300 saniye)
-    const SAMPLE_DURATION = 40;   // Deneme sürümü parça süresi: 40 saniye
+    // --- SABİTLER ---
+    const SUPER_ADMIN_EMAIL = "hsynckm@gmail.com";
+    const COOLDOWN_SECONDS = 300; // Normal üye: 5 dakika (300 sn)
+    const MAX_DISTANCE_METERS = 150; // 150 metre GPS sınırı
+    const SAMPLE_DURATION = 40; // Deneme parça süresi: 40 sn
 
-    const CATALOG = [
-        { id: 1, title: "Midnight Espresso", artist: "Chillhop Sessions", color: "#f59e0b", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
-        { id: 2, title: "Acoustic Morning", artist: "Indie Café Trio", color: "#10b981", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
-        { id: 3, title: "Golden Hour Lounge", artist: "Sunset Beats", color: "#38bdf8", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
-        { id: 4, title: "Velvet Rain", artist: "Smooth Jazz Lab", color: "#a855f7", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
-        { id: 5, title: "City Lights Walk", artist: "Lo-Fi Collective", color: "#ec4899", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" },
-        { id: 6, title: "Warm Croissant", artist: "Parisian Acoustic", color: "#ef4444", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" }
+    // 3 FARKLI KAFE VE KENDİLERİNE ÖZEL LİSTELERİ
+    const DEFAULT_CAFES = [
+        {
+            id: "cafe1",
+            name: "Pilot Kafe 1",
+            concept: "Lo-Fi & Chill Beats",
+            lat: null,
+            lng: null,
+            subAdmins: [],
+            catalog: [
+                { id: 101, title: "Midnight Espresso", artist: "Chillhop Sessions", color: "#f59e0b", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+                { id: 102, title: "Rainy Window", artist: "Lo-Fi Lab", color: "#38bdf8", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+                { id: 103, title: "Warm Croissant", artist: "Study Beats", color: "#10b981", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+                { id: 104, title: "Late Night Walk", artist: "Urban Chill", color: "#a855f7", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" }
+            ]
+        },
+        {
+            id: "cafe2",
+            name: "Pilot Kafe 2",
+            concept: "Akustik & Indie Sahne",
+            lat: null,
+            lng: null,
+            subAdmins: [],
+            catalog: [
+                { id: 201, title: "Acoustic Morning", artist: "Indie Café Trio", color: "#ec4899", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+                { id: 202, title: "Wooden Guitar", artist: "Folk Collective", color: "#f97316", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" },
+                { id: 203, title: "Sunday Breeze", artist: "Acoustic Sessions", color: "#14b8a6", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3" },
+                { id: 204, title: "Paper Lanterns", artist: "Indie Strings", color: "#eab308", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" }
+            ]
+        },
+        {
+            id: "cafe3",
+            name: "Pilot Kafe 3",
+            concept: "Smooth Jazz & Lounge",
+            lat: null,
+            lng: null,
+            subAdmins: [],
+            catalog: [
+                { id: 301, title: "Velvet Saxophone", artist: "Smooth Jazz Trio", color: "#8b5cf6", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" },
+                { id: 302, title: "Golden Hour Lounge", artist: "Sunset Quartet", color: "#f59e0b", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" },
+                { id: 303, title: "Midnight Piano", artist: "Blue Note Club", color: "#06b6d4", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3" },
+                { id: 304, title: "City Lights Jazz", artist: "Lounge Ensemble", color: "#ef4444", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3" }
+            ]
+        }
     ];
 
-    // --- DURUM (STATE) ---
+    // --- DURUM YÖNETİMİ ---
+    let cafesConfig = JSON.parse(localStorage.getItem("mbox_cafes_config")) || DEFAULT_CAFES;
     let currentUser = JSON.parse(localStorage.getItem("mbox_current_user")) || null;
     let usersDB = JSON.parse(localStorage.getItem("mbox_users_db")) || [];
-    let queue = [];
-    let currentTrack = { ...CATALOG[0], requestedBy: null };
-    let elapsed = 0;
+    let activeCafeId = null;
+    let userCoords = null; // { lat, lng }
     let isAudioEnabled = false;
     let pendingOpenCatalogAfterAuth = false;
 
-    // --- DOM ---
+    // Her kafenin bağımsız canlı oynatıcı durumu
+    const cafeStates = {};
+    cafesConfig.forEach(c => {
+        const firstTrack = c.catalog[Math.floor(Math.random() * c.catalog.length)];
+        cafeStates[c.id] = {
+            currentTrack: { ...firstTrack, requestedBy: null },
+            queue: [],
+            elapsed: 0
+        };
+    });
+
+    // Harita Değişkenleri
+    let leafletMap = null;
+    let mapMarker = null;
+    let mapCircle = null;
+
     const audioPlayer = document.getElementById("audio-player");
-    const vinylDisc = document.getElementById("vinyl-disc");
-    const vinylCenter = document.getElementById("vinyl-center");
-    const tonearm = document.getElementById("tonearm");
     const statusAlert = document.getElementById("status-alert");
+
+    // --- YETKİ KONTROLLERİ ---
+    function isSuperAdmin() {
+        return currentUser && currentUser.email.toLowerCase() === SUPER_ADMIN_EMAIL;
+    }
+
+    function isSubAdminForCafe(cafe) {
+        if (!currentUser || !cafe) return false;
+        return (cafe.subAdmins || []).includes(currentUser.email.toLowerCase());
+    }
+
+    function hasCafeManageRight(cafe) {
+        return isSuperAdmin() || isSubAdminForCafe(cafe);
+    }
+
+    function saveCafesConfig() {
+        localStorage.setItem("mbox_cafes_config", JSON.stringify(cafesConfig));
+    }
 
     // --- YARDIMCILAR ---
     function formatTime(sec) {
@@ -694,118 +897,534 @@
     function showAlert(msg, type = "info") {
         statusAlert.textContent = msg;
         statusAlert.className = `alert ${type}`;
-        setTimeout(() => { statusAlert.className = "alert"; }, 4000);
+        setTimeout(() => { statusAlert.className = "alert"; }, 4500);
     }
 
-    // Kullanıcının kalan bekleme süresini (5 dk sınırı) hesapla
+    // Haversine Formülü: İki GPS noktası arası mesafe (Metre)
+    function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371e3;
+        const p1 = lat1 * Math.PI / 180;
+        const p2 = lat2 * Math.PI / 180;
+        const dp = (lat2 - lat1) * Math.PI / 180;
+        const dl = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dp / 2) * Math.sin(dp / 2) +
+                  Math.cos(p1) * Math.cos(p2) *
+                  Math.sin(dl / 2) * Math.sin(dl / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return Math.round(R * c);
+    }
+
+    function refreshUserGPS() {
+        if (!navigator.geolocation) {
+            showAlert("Tarayıcınız GPS konum servisini desteklemiyor.", "warn");
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                renderActiveCafe();
+            },
+            () => {
+                userCoords = null;
+                renderActiveCafe();
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+        );
+    }
+
     function getUserCooldownRemaining() {
         if (!currentUser) return 0;
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        if (hasCafeManageRight(cafe)) return 0; // Yetkililere süre sınırı yok
+
         const lastPick = parseInt(localStorage.getItem(`mbox_last_pick_${currentUser.email}`) || "0", 10);
         if (!lastPick) return 0;
         const diffSec = Math.floor((Date.now() - lastPick) / 1000);
         return Math.max(0, COOLDOWN_SECONDS - diffSec);
     }
 
-    // --- PLAK DEĞİŞİM ANİMASYONU & OYNATICI ---
-    function changeRecordWithAnimation(nextTrack) {
-        // 1. İğneyi kaldır, mevcut plağı sağa çıkar
-        tonearm.classList.add("lifted");
-        vinylDisc.classList.remove("spinning");
-        vinylDisc.classList.add("ejecting");
-
-        setTimeout(() => {
-            // 2. Yeni plağı soldan hazırla
-            currentTrack = nextTrack;
-            elapsed = 0;
-            vinylCenter.style.background = currentTrack.color;
-            vinylDisc.classList.remove("ejecting");
-            vinylDisc.classList.add("inserting");
-
-            // Ses kaynağını yükle
-            audioPlayer.src = currentTrack.src;
-            if (isAudioEnabled) {
-                audioPlayer.play().catch(() => {});
-            }
-
-            renderAll();
-
-            // 3. Yeni plağı merkeze oturt ve döndür
-            requestAnimationFrame(() => {
-                setTimeout(() => {
-                    vinylDisc.classList.remove("inserting");
-                    vinylDisc.classList.add("spinning");
-                    tonearm.classList.remove("lifted");
-                }, 50);
-            });
-        }, 550);
+    function checkLocationEligibility(cafe) {
+        if (hasCafeManageRight(cafe)) return { ok: true, msg: "Yetkili muafiyeti aktif" };
+        if (cafe.lat === null || cafe.lng === null) {
+            return { ok: true, msg: "Konum kilidi henüz atanmadı (Açık erişim)" };
+        }
+        if (!userCoords) {
+            return { ok: false, msg: "Konum izni gerekli! Lütfen tarayıcıdan konum izni verin." };
+        }
+        const dist = calculateDistanceMeters(userCoords.lat, userCoords.lng, cafe.lat, cafe.lng);
+        if (dist <= MAX_DISTANCE_METERS) {
+            return { ok: true, msg: `Mekandasınız (${dist}m / sınır ${MAX_DISTANCE_METERS}m)` };
+        } else {
+            return { ok: false, msg: `Mekana ${dist}m uzaktasınız (En fazla ${MAX_DISTANCE_METERS}m olmalı)` };
+        }
     }
 
-    function playNextTrack() {
-        if (queue.length > 0) {
-            const next = queue.shift();
-            changeRecordWithAnimation(next);
+    // --- SAYFA GEÇİŞLERİ ---
+    function renderHome() {
+        const container = document.getElementById("cafe-list-container");
+        container.innerHTML = cafesConfig.map(cafe => {
+            const st = cafeStates[cafe.id];
+            const gpsInfo = (cafe.lat !== null)
+                ? `📍 GPS Konumu Tanımlı (150m Sınırı Aktif)`
+                : `📍 Konum Henüz Atanmadı`;
+            return `
+                <div class="cafe-card" onclick="enterCafe('${cafe.id}')">
+                    <div class="cafe-card-info">
+                        <h3>${cafe.name}</h3>
+                        <div class="cafe-concept">${cafe.concept}</div>
+                        <div class="cafe-now-mini">🎵 Çalan: ${st.currentTrack.title}</div>
+                        <div class="cafe-gps-tag">${gpsInfo}</div>
+                    </div>
+                    <div class="cafe-arrow">›</div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function enterCafe(cafeId) {
+        activeCafeId = cafeId;
+        const cafe = cafesConfig.find(c => c.id === cafeId);
+        const st = cafeStates[cafeId];
+
+        document.getElementById("home-view").classList.add("hidden");
+        document.getElementById("cafe-view").classList.remove("hidden");
+        document.getElementById("back-home-btn").classList.remove("hidden");
+
+        document.getElementById("header-title").textContent = cafe.name;
+        document.getElementById("header-subtitle").textContent = cafe.concept;
+        document.getElementById("jukebox-cafe-banner").textContent = `★ ${cafe.name.toUpperCase()} JUKEBOX ★`;
+
+        audioPlayer.src = st.currentTrack.src;
+        if (isAudioEnabled) audioPlayer.play().catch(() => {});
+
+        refreshUserGPS();
+        renderActiveCafe();
+        setupSuperAdminMap(cafe);
+    }
+
+    function goHome() {
+        activeCafeId = null;
+        document.getElementById("home-view").classList.remove("hidden");
+        document.getElementById("cafe-view").classList.add("hidden");
+        document.getElementById("back-home-btn").classList.add("hidden");
+
+        document.getElementById("header-title").textContent = "MBox";
+        document.getElementById("header-subtitle").textContent = "Mekanını Seç, Müziğe Katıl";
+        renderHome();
+    }
+
+    // --- PLAK & OYNATICI ---
+    function advanceCafeTrack(cafeId, withAnimation = false) {
+        const cafe = cafesConfig.find(c => c.id === cafeId);
+        const st = cafeStates[cafeId];
+
+        let nextTrack;
+        if (st.queue.length > 0) {
+            nextTrack = st.queue.shift();
         } else {
-            const others = CATALOG.filter(s => s.id !== currentTrack.id);
-            const randomTrack = others[Math.floor(Math.random() * others.length)];
-            changeRecordWithAnimation({ ...randomTrack, requestedBy: null });
+            const others = cafe.catalog.filter(s => s.id !== st.currentTrack.id);
+            const rnd = others[Math.floor(Math.random() * others.length)];
+            nextTrack = { ...rnd, requestedBy: null };
+        }
+
+        if (withAnimation && activeCafeId === cafeId) {
+            const disc = document.getElementById("vinyl-disc");
+            const arm = document.getElementById("tonearm");
+            arm.classList.add("lifted");
+            disc.classList.remove("spinning");
+            disc.classList.add("ejecting");
+
+            setTimeout(() => {
+                st.currentTrack = nextTrack;
+                st.elapsed = 0;
+                disc.classList.remove("ejecting");
+                disc.classList.add("inserting");
+                audioPlayer.src = st.currentTrack.src;
+                if (isAudioEnabled) audioPlayer.play().catch(() => {});
+                renderActiveCafe();
+
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        disc.classList.remove("inserting");
+                        disc.classList.add("spinning");
+                        arm.classList.remove("lifted");
+                    }, 50);
+                });
+            }, 500);
+        } else {
+            st.currentTrack = nextTrack;
+            st.elapsed = 0;
+            if (activeCafeId === cafeId) {
+                audioPlayer.src = st.currentTrack.src;
+                if (isAudioEnabled) audioPlayer.play().catch(() => {});
+                renderActiveCafe();
+            }
         }
     }
 
     // --- ŞARKI SEÇİMİ ---
     function selectSong(songId) {
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        const st = cafeStates[activeCafeId];
+
         if (!currentUser) {
             closeModals();
             openAuthModal(true);
             return;
         }
 
+        const locCheck = checkLocationEligibility(cafe);
+        if (!locCheck.ok) {
+            showAlert(locCheck.msg, "warn");
+            return;
+        }
+
         const rem = getUserCooldownRemaining();
         if (rem > 0) {
-            showAlert(`Yeni şarkı seçmek için ${formatTime(rem)} beklemelisiniz.`, "warn");
+            showAlert(`Yeni seçim için ${formatTime(rem)} beklemelisiniz.`, "warn");
             return;
         }
 
-        if (currentTrack.id === songId || queue.some(q => q.id === songId)) {
-            showAlert("Bu parça şu an çalıyor veya zaten sırada.", "warn");
+        if (st.currentTrack.id === songId || st.queue.some(q => q.id === songId)) {
+            showAlert("Bu şarkı şu an çalıyor veya zaten sırada.", "warn");
             return;
         }
 
-        const song = CATALOG.find(s => s.id === songId);
+        const song = cafe.catalog.find(s => s.id === songId);
         if (!song) return;
 
-        // Bekleme süresi hesabı
-        const remainingCurrent = Math.max(0, SAMPLE_DURATION - elapsed);
-        const waitTotal = remainingCurrent + (queue.length * SAMPLE_DURATION);
+        const waitTotal = Math.max(0, SAMPLE_DURATION - st.elapsed) + (st.queue.length * SAMPLE_DURATION);
+        st.queue.push({ ...song, requestedBy: currentUser.name });
 
-        queue.push({ ...song, requestedBy: currentUser.name });
-
-        // 5 dakikalık kullanıcı kilidini kaydet
-        localStorage.setItem(`mbox_last_pick_${currentUser.email}`, Date.now().toString());
+        if (!hasCafeManageRight(cafe)) {
+            localStorage.setItem(`mbox_last_pick_${currentUser.email}`, Date.now().toString());
+        }
 
         closeModals();
-        showAlert(`"${song.title}" plağı sıraya eklendi! (~${formatTime(waitTotal)} sonra çalacak)`, "info");
-        renderAll();
+        showAlert(`"${song.title}" sıraya eklendi! (~${formatTime(waitTotal)} sonra çalacak)`, "info");
+        renderActiveCafe();
     }
 
-    // --- ÜYELİK İŞLEMLERİ ---
-    function openAuthModal(openCatalogAfter = false) {
-        pendingOpenCatalogAfterAuth = openCatalogAfter;
-        updateAuthModalUI();
-        document.getElementById("auth-modal").classList.add("open");
+    // --- YÖNETİCİ İŞLEMLERİ ---
+    function toggleCafeAudio() {
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        if (!hasCafeManageRight(cafe)) return;
+
+        isAudioEnabled = !isAudioEnabled;
+        const btn = document.getElementById("audio-toggle-btn");
+        if (isAudioEnabled) {
+            btn.textContent = "🔇 Kafe Sesini Durdur";
+            btn.style.background = "#ef4444";
+            btn.style.color = "#fff";
+            audioPlayer.play().catch(() => {});
+        } else {
+            btn.textContent = "🔊 Kafe Sesini Başlat";
+            btn.style.background = "#10b981";
+            btn.style.color = "#000";
+            audioPlayer.pause();
+        }
     }
 
+    function adminSkipTrack() {
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        if (!hasCafeManageRight(cafe)) return;
+        advanceCafeTrack(activeCafeId, true);
+        showAlert("Yetkili müdahalesi: Sıradaki parçaya geçildi.", "info");
+    }
+
+    function adminRemoveFromQueue(index) {
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        if (!hasCafeManageRight(cafe)) return;
+        const st = cafeStates[activeCafeId];
+        const removed = st.queue.splice(index, 1)[0];
+        if (removed) {
+            showAlert(`"${removed.title}" sıradan kaldırıldı.`, "warn");
+            renderActiveCafe();
+        }
+    }
+
+    // --- SÜPER ADMİN HARİTA & YARDIMCI ADMİN ATAMA ---
+    function setupSuperAdminMap(cafe) {
+        const panel = document.getElementById("super-admin-panel");
+        if (!isSuperAdmin()) {
+            panel.classList.add("hidden");
+            return;
+        }
+        panel.classList.remove("hidden");
+
+        const startLat = cafe.lat !== null ? cafe.lat : 40.7654;
+        const startLng = cafe.lng !== null ? cafe.lng : 29.9408;
+
+        setTimeout(() => {
+            if (!leafletMap) {
+                leafletMap = L.map("cafe-map").setView([startLat, startLng], 15);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    attribution: "© OpenStreetMap"
+                }).addTo(leafletMap);
+
+                leafletMap.on("click", (e) => {
+                    if (!isSuperAdmin() || !activeCafeId) return;
+                    assignCoordsToActiveCafe(e.latlng.lat, e.latlng.lng);
+                });
+            } else {
+                leafletMap.invalidateSize();
+                leafletMap.setView([startLat, startLng], 15);
+            }
+            updateMapMarkerAndCircle(cafe);
+        }, 150);
+
+        renderSubAdmins(cafe);
+    }
+
+    function updateMapMarkerAndCircle(cafe) {
+        if (!leafletMap) return;
+        if (mapMarker) { leafletMap.removeLayer(mapMarker); mapMarker = null; }
+        if (mapCircle) { leafletMap.removeLayer(mapCircle); mapCircle = null; }
+
+        const label = document.getElementById("assigned-coords-label");
+        if (cafe.lat !== null && cafe.lng !== null) {
+            mapMarker = L.marker([cafe.lat, cafe.lng]).addTo(leafletMap);
+            mapCircle = L.circle([cafe.lat, cafe.lng], {
+                color: "#f59e0b",
+                fillColor: "#f59e0b",
+                fillOpacity: 0.2,
+                radius: MAX_DISTANCE_METERS
+            }).addTo(leafletMap);
+            leafletMap.setView([cafe.lat, cafe.lng], 16);
+            label.textContent = `${cafe.lat.toFixed(5)}, ${cafe.lng.toFixed(5)}`;
+        } else {
+            label.textContent = "Haritaya tıklayıp konum seçin";
+        }
+    }
+
+    function assignCoordsToActiveCafe(lat, lng) {
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        if (!cafe || !isSuperAdmin()) return;
+        cafe.lat = lat;
+        cafe.lng = lng;
+        saveCafesConfig();
+        updateMapMarkerAndCircle(cafe);
+        renderActiveCafe();
+        showAlert(`${cafe.name} için yeni GPS konumu ve 150m sınırı kaydedildi!`, "info");
+    }
+
+    function setCafeCoordsFromMyGPS() {
+        if (!navigator.geolocation) {
+            showAlert("Cihazınız GPS desteklemiyor.", "warn");
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                assignCoordsToActiveCafe(pos.coords.latitude, pos.coords.longitude);
+            },
+            () => showAlert("GPS konumunuz alınamadı, haritadan dokunarak seçebilirsiniz.", "warn"),
+            { enableHighAccuracy: true }
+        );
+    }
+
+    function addSubAdmin() {
+        if (!isSuperAdmin()) return;
+        const input = document.getElementById("subadmin-email-input");
+        const email = input.value.trim().toLowerCase();
+        if (!email) return;
+
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        if (!cafe.subAdmins) cafe.subAdmins = [];
+        if (!cafe.subAdmins.includes(email)) {
+            cafe.subAdmins.push(email);
+            saveCafesConfig();
+            showAlert(`${email} bu kafe için Yardımcı Admin yapıldı.`, "info");
+        }
+        input.value = "";
+        renderSubAdmins(cafe);
+        renderActiveCafe();
+    }
+
+    function removeSubAdmin(email) {
+        if (!isSuperAdmin()) return;
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        cafe.subAdmins = (cafe.subAdmins || []).filter(e => e !== email);
+        saveCafesConfig();
+        renderSubAdmins(cafe);
+        renderActiveCafe();
+    }
+
+    function renderSubAdmins(cafe) {
+        const list = document.getElementById("subadmin-list");
+        const subs = cafe.subAdmins || [];
+        if (subs.length === 0) {
+            list.innerHTML = `<span style="font-size:0.75rem; color:var(--muted);">Henüz yardımcı admin atanmadı.</span>`;
+            return;
+        }
+        list.innerHTML = subs.map(email => `
+            <span class="subadmin-chip">
+                ${email}
+                <button onclick="removeSubAdmin('${email}')">✕</button>
+            </span>
+        `).join("");
+    }
+
+    // --- AKTİF KAFE EKRAN ÇİZİMİ ---
+    function renderActiveCafe() {
+        updateUserPillUI();
+        if (!activeCafeId) {
+            renderHome();
+            return;
+        }
+
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        const st = cafeStates[activeCafeId];
+        const canManage = hasCafeManageRight(cafe);
+
+        // Plak & Parça
+        document.getElementById("current-title").textContent = st.currentTrack.title;
+        document.getElementById("current-artist").textContent = st.currentTrack.artist;
+        document.getElementById("vinyl-center").style.background = st.currentTrack.color;
+
+        const badge = document.getElementById("play-status-badge");
+        const reqBy = document.getElementById("requested-by");
+        if (st.currentTrack.requestedBy) {
+            badge.textContent = "MÜŞTERİ İSTEĞİ ÇALIYOR";
+            badge.style.background = "rgba(16, 185, 129, 0.2)";
+            badge.style.color = "#10b981";
+            reqBy.textContent = `✨ ${st.currentTrack.requestedBy} seçti`;
+        } else {
+            badge.textContent = "OTOMATİK KAFE AKIŞI (RANDOM)";
+            badge.style.background = "rgba(245, 158, 11, 0.18)";
+            badge.style.color = "#f59e0b";
+            reqBy.textContent = "";
+        }
+
+        document.getElementById("elapsed-time").textContent = formatTime(st.elapsed);
+        document.getElementById("total-time").textContent = formatTime(SAMPLE_DURATION);
+        document.getElementById("progress-bar").style.width = `${Math.min(100, (st.elapsed / SAMPLE_DURATION) * 100)}%`;
+
+        // Konum Durumu
+        const locCheck = checkLocationEligibility(cafe);
+        const gpsTextEl = document.getElementById("gps-distance-text");
+        gpsTextEl.textContent = (locCheck.ok ? "✅ " : "⛔ ") + locCheck.msg;
+        gpsTextEl.style.color = locCheck.ok ? "var(--success)" : "var(--danger)";
+
+        // Şarkı Seç Butonu
+        const ctaBtn = document.getElementById("open-catalog-btn");
+        const ctaText = document.getElementById("cta-btn-text");
+        const rem = getUserCooldownRemaining();
+
+        if (!locCheck.ok) {
+            ctaBtn.classList.add("disabled-state");
+            ctaText.textContent = "Mekan Dışındasınız (150m Sınırı)";
+        } else if (rem > 0) {
+            ctaBtn.classList.add("disabled-state");
+            ctaText.textContent = `Yeni Seçim İçin Bekle (${formatTime(rem)})`;
+        } else {
+            ctaBtn.classList.remove("disabled-state");
+            ctaText.textContent = "Şarkı Seç (Listeyi Aç)";
+        }
+
+        // Kafe Yönetim Paneli Görünürlüğü
+        const mgrPanel = document.getElementById("cafe-manager-panel");
+        if (canManage) {
+            mgrPanel.classList.remove("hidden");
+        } else {
+            mgrPanel.classList.add("hidden");
+        }
+
+        // Sıra Listesi
+        document.getElementById("queue-count").textContent = st.queue.length;
+        const queueListEl = document.getElementById("queue-list");
+        if (st.queue.length === 0) {
+            queueListEl.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">Sırada müşteri isteği yok. Kafe listesi karışık çalıyor.</p>`;
+            document.getElementById("wait-estimate").textContent = "Sıra boş";
+        } else {
+            let acc = Math.max(0, SAMPLE_DURATION - st.elapsed);
+            queueListEl.innerHTML = st.queue.map((item, i) => {
+                const w = formatTime(acc);
+                acc += SAMPLE_DURATION;
+                const removeBtn = canManage
+                    ? `<button class="btn-small" style="background:rgba(239,68,68,0.2); color:var(--danger); margin-left:8px;" onclick="adminRemoveFromQueue(${i})">Kaldır</button>`
+                    : "";
+                return `
+                    <div class="queue-item">
+                        <div>
+                            <strong>#${i + 1} ${item.title}</strong>
+                            <div style="font-size:0.74rem; color:var(--muted);">İsteyen: ${item.requestedBy}</div>
+                        </div>
+                        <div style="display:flex; align-items:center;">
+                            <span style="color:var(--accent); font-weight:600;">~${w}</span>
+                            ${removeBtn}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            document.getElementById("wait-estimate").textContent = `${st.queue.length} parça sırada`;
+        }
+    }
+
+    // --- MODALLAR & ÜYELİK ---
     function openCatalogModal() {
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
         if (!currentUser) {
             openAuthModal(true);
             return;
         }
-        const rem = getUserCooldownRemaining();
-        if (rem > 0) {
-            showAlert(`5 dakikalık bekleme süreniz dolmadı. Kalan süre: ${formatTime(rem)}`, "warn");
+        const locCheck = checkLocationEligibility(cafe);
+        if (!locCheck.ok) {
+            showAlert(locCheck.msg, "warn");
             return;
         }
-        renderCatalog();
+        const rem = getUserCooldownRemaining();
+        if (rem > 0) {
+            showAlert(`5 dakikalık bekleme süreniz dolmadı: ${formatTime(rem)}`, "warn");
+            return;
+        }
+
+        const st = cafeStates[activeCafeId];
+        document.getElementById("catalog-modal-title").textContent = `🎶 ${cafe.name} Listesi`;
+        document.getElementById("catalog-rule-hint").textContent = hasCafeManageRight(cafe)
+            ? "Yetkili hesap: Süre sınırı olmadan seçim yapabilirsiniz"
+            : "Üyeler 5 dakikada 1 şarkı seçebilir";
+
+        document.getElementById("catalog-list").innerHTML = cafe.catalog.map(song => {
+            const isPlaying = st.currentTrack.id === song.id;
+            const isQueued = st.queue.some(q => q.id === song.id);
+            let label = "Seç";
+            let disabled = false;
+            if (isPlaying) { label = "Çalıyor"; disabled = true; }
+            else if (isQueued) { label = "Sırada"; disabled = true; }
+
+            return `
+                <div class="song-item">
+                    <div>
+                        <div style="font-weight:600; font-size:0.95rem;">${song.title}</div>
+                        <div style="font-size:0.78rem; color:var(--muted);">${song.artist} • 0:40</div>
+                    </div>
+                    <button class="song-pick-btn" onclick="selectSong(${song.id})" ${disabled ? "disabled" : ""}>${label}</button>
+                </div>
+            `;
+        }).join("");
+
         document.getElementById("catalog-modal").classList.add("open");
+    }
+
+    function openAuthModal(openCatalogAfter = false) {
+        pendingOpenCatalogAfterAuth = openCatalogAfter;
+        const loggedInPanel = document.getElementById("logged-in-panel");
+        const formsPanel = document.getElementById("auth-forms-panel");
+        if (currentUser) {
+            loggedInPanel.style.display = "block";
+            formsPanel.style.display = "none";
+            document.getElementById("profile-name-display").textContent = currentUser.name;
+            document.getElementById("profile-email-display").textContent = currentUser.email;
+            let roleDesc = "Standart Üye";
+            if (isSuperAdmin()) roleDesc = "👑 Süper Admin (Tam Yetkili)";
+            else if (cafesConfig.some(c => isSubAdminForCafe(c))) roleDesc = "🎛️ Kafe Yardımcı Admini";
+            document.getElementById("profile-role-display").textContent = roleDesc;
+        } else {
+            loggedInPanel.style.display = "none";
+            formsPanel.style.display = "block";
+        }
+        document.getElementById("auth-modal").classList.add("open");
     }
 
     function closeModals() {
@@ -820,17 +1439,26 @@
         document.getElementById("login-form").style.display = tab === "login" ? "block" : "none";
     }
 
-    function updateAuthModalUI() {
-        const loggedInPanel = document.getElementById("logged-in-panel");
-        const formsPanel = document.getElementById("auth-forms-panel");
-        if (currentUser) {
-            loggedInPanel.style.display = "block";
-            formsPanel.style.display = "none";
-            document.getElementById("profile-name-display").textContent = currentUser.name;
-            document.getElementById("profile-email-display").textContent = currentUser.email;
+    function updateUserPillUI() {
+        const pill = document.getElementById("user-pill-btn");
+        const pillText = document.getElementById("user-pill-text");
+        pill.className = "user-pill";
+
+        if (!currentUser) {
+            pillText.textContent = "Giriş Yap / Üye Ol";
+            return;
+        }
+
+        pill.classList.add("logged-in");
+        const activeCafe = cafesConfig.find(c => c.id === activeCafeId);
+        if (isSuperAdmin()) {
+            pill.classList.add("super-admin");
+            pillText.innerHTML = `${currentUser.name} <span class="role-badge role-super">Admin</span>`;
+        } else if (activeCafe && isSubAdminForCafe(activeCafe)) {
+            pill.classList.add("sub-admin");
+            pillText.innerHTML = `${currentUser.name} <span class="role-badge role-sub">Kafe Yetkilisi</span>`;
         } else {
-            loggedInPanel.style.display = "none";
-            formsPanel.style.display = "block";
+            pillText.textContent = currentUser.name;
         }
     }
 
@@ -841,7 +1469,7 @@
         const pass = document.getElementById("reg-pass").value;
 
         if (usersDB.some(u => u.email === email)) {
-            showAlert("Bu e-posta ile kayıtlı hesap var, giriş yapabilirsiniz.", "warn");
+            showAlert("Bu e-posta zaten kayıtlı, giriş yapabilirsiniz.", "warn");
             switchAuthTab("login");
             return;
         }
@@ -852,11 +1480,12 @@
         currentUser = newUser;
         localStorage.setItem("mbox_current_user", JSON.stringify(currentUser));
 
-        showAlert(`Hoş geldin ${name}! Üyeliğin oluşturuldu.`, "info");
+        showAlert(`Hoş geldin ${name}!`, "info");
         closeModals();
-        renderAll();
+        renderActiveCafe();
+        if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
 
-        if (pendingOpenCatalogAfterAuth) {
+        if (pendingOpenCatalogAfterAuth && activeCafeId) {
             pendingOpenCatalogAfterAuth = false;
             openCatalogModal();
         }
@@ -877,9 +1506,10 @@
         localStorage.setItem("mbox_current_user", JSON.stringify(currentUser));
         showAlert(`Tekrar hoş geldin, ${found.name}!`, "info");
         closeModals();
-        renderAll();
+        renderActiveCafe();
+        if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
 
-        if (pendingOpenCatalogAfterAuth) {
+        if (pendingOpenCatalogAfterAuth && activeCafeId) {
             pendingOpenCatalogAfterAuth = false;
             openCatalogModal();
         }
@@ -889,144 +1519,26 @@
         currentUser = null;
         localStorage.removeItem("mbox_current_user");
         closeModals();
-        showAlert("Hesaptan çıkış yapıldı.", "info");
-        renderAll();
+        showAlert("Çıkış yapıldı.", "info");
+        renderActiveCafe();
+        if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
     }
 
-    // --- EKRAN GÜNCELLEMELERİ ---
-    function renderCatalog() {
-        const listEl = document.getElementById("catalog-list");
-        const rem = getUserCooldownRemaining();
-
-        listEl.innerHTML = CATALOG.map(song => {
-            const isPlaying = currentTrack.id === song.id;
-            const isQueued = queue.some(q => q.id === song.id);
-            let btnLabel = "Seç";
-            let disabled = false;
-
-            if (isPlaying) { btnLabel = "Çalıyor"; disabled = true; }
-            else if (isQueued) { btnLabel = "Sırada"; disabled = true; }
-            else if (rem > 0) { btnLabel = formatTime(rem); disabled = true; }
-
-            return `
-                <div class="song-item">
-                    <div>
-                        <div style="font-weight:600; font-size:0.95rem;">${song.title}</div>
-                        <div style="font-size:0.78rem; color:var(--muted);">${song.artist} • 0:40</div>
-                    </div>
-                    <button class="song-pick-btn" onclick="selectSong(${song.id})" ${disabled ? "disabled" : ""}>${btnLabel}</button>
-                </div>
-            `;
-        }).join("");
-    }
-
-    function renderAll() {
-        // Üst kullanıcı rozeti
-        const pill = document.getElementById("user-pill-btn");
-        const pillText = document.getElementById("user-pill-text");
-        if (currentUser) {
-            pill.classList.add("logged-in");
-            pillText.textContent = currentUser.name;
-        } else {
-            pill.classList.remove("logged-in");
-            pillText.textContent = "Giriş Yap / Üye Ol";
-        }
-
-        // Çalan parça bilgileri
-        document.getElementById("current-title").textContent = currentTrack.title;
-        document.getElementById("current-artist").textContent = currentTrack.artist;
-        vinylCenter.style.background = currentTrack.color;
-
-        const badge = document.getElementById("play-status-badge");
-        const reqBy = document.getElementById("requested-by");
-        if (currentTrack.requestedBy) {
-            badge.textContent = "MÜŞTERİ İSTEĞİ ÇALIYOR";
-            badge.style.background = "rgba(16, 185, 129, 0.2)";
-            badge.style.color = "#10b981";
-            reqBy.textContent = `✨ ${currentTrack.requestedBy} seçti`;
-        } else {
-            badge.textContent = "OTOMATİK KAFE AKIŞI";
-            badge.style.background = "rgba(245, 158, 11, 0.18)";
-            badge.style.color = "#f59e0b";
-            reqBy.textContent = "";
-        }
-
-        document.getElementById("elapsed-time").textContent = formatTime(elapsed);
-        document.getElementById("total-time").textContent = formatTime(SAMPLE_DURATION);
-        document.getElementById("progress-bar").style.width = `${Math.min(100, (elapsed / SAMPLE_DURATION) * 100)}%`;
-
-        // Ana Şarkı Seç Butonu (5 dk sınırı göstergesi)
-        const ctaBtn = document.getElementById("open-catalog-btn");
-        const ctaText = document.getElementById("cta-btn-text");
-        const rem = getUserCooldownRemaining();
-
-        if (rem > 0) {
-            ctaBtn.classList.add("cooldown-active");
-            ctaText.textContent = `Yeni Seçim İçin Bekle (${formatTime(rem)})`;
-        } else {
-            ctaBtn.classList.remove("cooldown-active");
-            ctaText.textContent = "Şarkı Seç (Listeyi Aç)";
-        }
-
-        // Sıra Listesi
-        document.getElementById("queue-count").textContent = queue.length;
-        const queueListEl = document.getElementById("queue-list");
-        if (queue.length === 0) {
-            queueListEl.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">Şu an bekleyen istek yok. Seçtiğin parça sıradaki ilk parça olur.</p>`;
-            document.getElementById("wait-estimate").textContent = "Sıra boş";
-        } else {
-            let acc = Math.max(0, SAMPLE_DURATION - elapsed);
-            queueListEl.innerHTML = queue.map((item, i) => {
-                const w = formatTime(acc);
-                acc += SAMPLE_DURATION;
-                return `
-                    <div class="queue-item">
-                        <div>
-                            <strong>#${i + 1} ${item.title}</strong>
-                            <div style="font-size:0.74rem; color:var(--muted);">İsteyen: ${item.requestedBy}</div>
-                        </div>
-                        <span style="color:var(--accent); font-weight:600;">~${w}</span>
-                    </div>
-                `;
-            }).join("");
-            document.getElementById("wait-estimate").textContent = `${queue.length} parça sırada`;
-        }
-    }
-
-    // --- OLAYLAR ---
-    document.getElementById("user-pill-btn").addEventListener("click", () => openAuthModal(false));
-    document.getElementById("open-catalog-btn").addEventListener("click", openCatalogModal);
-
-    document.getElementById("audio-toggle-btn").addEventListener("click", (e) => {
-        isAudioEnabled = !isAudioEnabled;
-        if (isAudioEnabled) {
-            e.target.textContent = "🔇 Sesi Kapat";
-            e.target.style.background = "#ef4444";
-            e.target.style.color = "#fff";
-            if (!audioPlayer.src) audioPlayer.src = currentTrack.src;
-            audioPlayer.play().catch(() => {});
-        } else {
-            e.target.textContent = "🔊 Sesi Aç";
-            e.target.style.background = "#10b981";
-            e.target.style.color = "#000";
-            audioPlayer.pause();
-        }
-    });
-
-    document.getElementById("skip-btn").addEventListener("click", playNextTrack);
-
-    // 1 Saniyelik Zamanlayıcı (40 sn parça döngüsü ve 5 dk üyelik sayacı)
+    // --- 1 SANİYELİK ANA DÖNGÜ ---
     setInterval(() => {
-        elapsed++;
-        if (elapsed >= SAMPLE_DURATION) {
-            playNextTrack();
-        }
-        renderAll();
+        cafesConfig.forEach(c => {
+            const st = cafeStates[c.id];
+            st.elapsed++;
+            if (st.elapsed >= SAMPLE_DURATION) {
+                advanceCafeTrack(c.id, true);
+            }
+        });
+        renderActiveCafe();
     }, 1000);
 
     // Başlangıç
-    audioPlayer.src = currentTrack.src;
-    renderAll();
+    updateUserPillUI();
+    renderHome();
 </script>
 </body>
 </html>
