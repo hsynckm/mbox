@@ -343,6 +343,27 @@
             border-top: 1px dashed var(--border);
         }
 
+        .playlist-select {
+            width: 100%;
+            padding: 9px 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+        }
+
+        .diag-box {
+            font-size: 0.74rem;
+            color: var(--muted);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 7px 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
         #cafe-map { width: 100%; height: 230px; border-radius: 12px; border: 1px solid var(--border); margin: 10px 0; z-index: 1; }
 
         .input-row { display: flex; gap: 8px; margin-top: 8px; }
@@ -508,18 +529,28 @@
                 <button class="btn-small" style="background:#374151; color:#fff;" onclick="adminSkipTrack()">⏭️ Sıradakine Geç</button>
             </div>
 
-            <!-- SPOTIFY UZAKTAN KUMANDA BÖLÜMÜ (Pilot Kafe 2 İçin) -->
+            <!-- SPOTIFY UZAKTAN KUMANDA BÖLÜMÜ -->
             <div class="spotify-box hidden" id="spotify-admin-box">
                 <div style="font-size:0.82rem; font-weight:700; color:var(--spotify); margin-bottom:6px;">
-                    🟢 Spotify Uzaktan Kumanda (Playlist: 56zXW2MUE2r2pRsk36AMwM)
+                    🟢 Spotify Uzaktan Kumanda & Çalma Listesi
                 </div>
                 <p id="spotify-conn-status" style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
-                    Durum: Bağlı değil. Telefonundaki Spotify'a şarkı göndermek için bağlan.
+                    Durum: Bağlı değil.
                 </p>
+
+                <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:4px;">Aktif Çalma Listesi Seçin:</label>
+                <select id="spotify-playlist-select" class="playlist-select" onchange="onSelectSpotifyPlaylist()">
+                    <option value="56zXW2MUE2r2pRsk36AMwM">Varsayılan Liste (56zXW2MUE2r2pRsk36AMwM)</option>
+                </select>
+
                 <div class="admin-btn-row">
                     <button class="btn-small" id="spotify-connect-btn" style="background:var(--spotify); color:#000;" onclick="connectSpotifyPKCE()">🔗 Spotify Hesabını Bağla</button>
                     <button class="btn-small" style="background:#262c3a; color:#fff;" onclick="fetchSpotifyPlaylistTracks()">🔄 Listeyi Yenile</button>
                     <button class="btn-small" style="background:#262c3a; color:var(--spotify);" onclick="syncSpotifyNowPlaying()">📡 Çalanı Eşitle</button>
+                </div>
+
+                <div class="diag-box" id="spotify-diag-log">
+                    Bilgi: Spotify listesini çekmek için "Listeyi Yenile"ye basın.
                 </div>
             </div>
         </div>
@@ -614,7 +645,6 @@
     </div>
 
 <script>
-    // --- SABİTLER & SPOTIFY AYARLARI ---
     const SUPER_ADMIN_EMAIL = "hsynckm@gmail.com";
     const COOLDOWN_SECONDS = 300;
     const MAX_DISTANCE_METERS = 150;
@@ -622,10 +652,11 @@
 
     const SPOTIFY_CLIENT_ID = "298e4246a3f44aafa47346697b7aa678";
     const SPOTIFY_REDIRECT_URI = "https://hsynckm.github.io/mbox/";
-    const PILOT_CAFE_2_PLAYLIST_ID = "56zXW2MUE2r2pRsk36AMwM";
+    const DEFAULT_SPOTIFY_PLAYLIST_ID = "56zXW2MUE2r2pRsk36AMwM";
     const SPOTIFY_SCOPES = [
         "playlist-read-private",
         "playlist-read-collaborative",
+        "user-library-read",
         "user-modify-playback-state",
         "user-read-playback-state",
         "user-read-currently-playing"
@@ -650,12 +681,12 @@
             id: "cafe2",
             name: "Pilot Kafe 2",
             concept: "Spotify Canlı Çalma Listesi",
-            spotifyPlaylistId: PILOT_CAFE_2_PLAYLIST_ID,
+            spotifyPlaylistId: DEFAULT_SPOTIFY_PLAYLIST_ID,
             lat: null,
             lng: null,
             subAdmins: [],
             catalog: [
-                { id: 201, title: "Spotify Bağlantısı Bekleniyor...", artist: "Yönetici panelinden Spotify bağlayın", color: "#1db954", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" }
+                { id: 201, title: "Liste Yenilenmeyi Bekliyor...", artist: "Yönetici panelinden 'Listeyi Yenile'ye basın", color: "#1db954", src: "" }
             ]
         },
         {
@@ -674,11 +705,9 @@
         }
     ];
 
-    // --- DURUM ---
     let cafesConfig = JSON.parse(localStorage.getItem("mbox_cafes_config")) || DEFAULT_CAFES;
-    // Eski kayıt varsa Pilot Kafe 2'nin playlist ID'sini koru
     const c2 = cafesConfig.find(c => c.id === "cafe2");
-    if (c2 && !c2.spotifyPlaylistId) c2.spotifyPlaylistId = PILOT_CAFE_2_PLAYLIST_ID;
+    if (c2 && !c2.spotifyPlaylistId) c2.spotifyPlaylistId = DEFAULT_SPOTIFY_PLAYLIST_ID;
 
     let currentUser = JSON.parse(localStorage.getItem("mbox_current_user")) || null;
     let usersDB = JSON.parse(localStorage.getItem("mbox_users_db")) || [];
@@ -703,7 +732,15 @@
     const audioPlayer = document.getElementById("audio-player");
     const statusAlert = document.getElementById("status-alert");
 
-    // --- SPOTIFY PKCE OAUTH & API FONKSİYONLARI ---
+    function setDiagLog(text, isError = false) {
+        const box = document.getElementById("spotify-diag-log");
+        if (box) {
+            box.textContent = text;
+            box.style.color = isError ? "#ef4444" : "#9ca3af";
+        }
+    }
+
+    // --- SPOTIFY PKCE & API ---
     function generateRandomString(length) {
         const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
         const values = crypto.getRandomValues(new Uint8Array(length));
@@ -712,21 +749,17 @@
 
     async function sha256(plain) {
         const encoder = new TextEncoder();
-        const data = encoder.encode(plain);
-        return window.crypto.subtle.digest("SHA-256", data);
+        return window.crypto.subtle.digest("SHA-256", encoder.encode(plain));
     }
 
     function base64encode(input) {
         return btoa(String.fromCharCode(...new Uint8Array(input)))
-            .replace(/=/g, "")
-            .replace(/\+/g, "-")
-            .replace(/\//g, "_");
+            .replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
     }
 
     async function connectSpotifyPKCE() {
         const codeVerifier = generateRandomString(64);
         localStorage.setItem("spotify_code_verifier", codeVerifier);
-        localStorage.setItem("spotify_return_cafe", "cafe2");
 
         const hashed = await sha256(codeVerifier);
         const codeChallenge = base64encode(hashed);
@@ -738,7 +771,8 @@
             scope: SPOTIFY_SCOPES,
             code_challenge_method: "S256",
             code_challenge: codeChallenge,
-            redirect_uri: SPOTIFY_REDIRECT_URI
+            redirect_uri: SPOTIFY_REDIRECT_URI,
+            show_dialog: "true"
         }).toString();
 
         window.location.href = authUrl.toString();
@@ -771,8 +805,9 @@
                 localStorage.setItem("spotify_token_expires", (Date.now() + (data.expires_in * 1000)).toString());
                 window.history.replaceState({}, document.title, SPOTIFY_REDIRECT_URI);
 
-                showAlert("Spotify hesabınız başarıyla bağlandı! Çalma listesi çekiliyor...", "info");
+                showAlert("Spotify bağlandı! Listeleriniz yükleniyor...", "info");
                 enterCafe("cafe2");
+                await loadUserPlaylistsDropdown();
                 await fetchSpotifyPlaylistTracks();
                 await syncSpotifyNowPlaying();
             } else {
@@ -788,9 +823,8 @@
         const expires = parseInt(localStorage.getItem("spotify_token_expires") || "0", 10);
         const refreshToken = localStorage.getItem("spotify_refresh_token");
 
-        if (token && Date.now() < expires - 60000) {
-            return token;
-        }
+        if (token && Date.now() < expires - 60000) return token;
+
         if (refreshToken) {
             try {
                 const resp = await fetch("https://accounts.spotify.com/api/token", {
@@ -813,52 +847,121 @@
         return null;
     }
 
+    // Kullanıcının kendi Spotify hesabındaki tüm çalma listelerini dropdown'a yükle
+    async function loadUserPlaylistsDropdown() {
+        const token = await getValidSpotifyToken();
+        if (!token) return;
+
+        try {
+            const resp = await fetch("https://api.spotify.com/v1/me/playlists?limit=50", {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            const select = document.getElementById("spotify-playlist-select");
+            const cafe2 = cafesConfig.find(c => c.id === "cafe2");
+            const currentId = cafe2.spotifyPlaylistId || DEFAULT_SPOTIFY_PLAYLIST_ID;
+
+            let optionsHtml = `<option value="${DEFAULT_SPOTIFY_PLAYLIST_ID}">Paylaşılan Liste (${DEFAULT_SPOTIFY_PLAYLIST_ID})</option>`;
+            if (data.items && data.items.length > 0) {
+                data.items.forEach(pl => {
+                    if (pl.id !== DEFAULT_SPOTIFY_PLAYLIST_ID) {
+                        optionsHtml += `<option value="${pl.id}">${pl.name} (${pl.tracks ? pl.tracks.total : "?"} şarkı)</option>`;
+                    } else {
+                        optionsHtml = optionsHtml.replace(
+                            `Paylaşılan Liste (${DEFAULT_SPOTIFY_PLAYLIST_ID})`,
+                            `${pl.name} (${pl.tracks ? pl.tracks.total : "?"} şarkı)`
+                        );
+                    }
+                });
+            }
+            select.innerHTML = optionsHtml;
+            select.value = currentId;
+        } catch (e) {}
+    }
+
+    function onSelectSpotifyPlaylist() {
+        const select = document.getElementById("spotify-playlist-select");
+        const cafe2 = cafesConfig.find(c => c.id === "cafe2");
+        cafe2.spotifyPlaylistId = select.value;
+        saveCafesConfig();
+        fetchSpotifyPlaylistTracks();
+    }
+
+    function mapSpotifyItemsToCatalog(items) {
+        return items
+            .filter(item => item && (item.track || item.item) && (item.track || item.item).uri)
+            .map((entry, idx) => {
+                const t = entry.track || entry.item;
+                const img = (t.album && t.album.images && t.album.images.length > 0)
+                    ? t.album.images[t.album.images.length - 1].url
+                    : null;
+                return {
+                    id: t.id || `sp_${idx}`,
+                    uri: t.uri,
+                    title: t.name,
+                    artist: (t.artists || []).map(a => a.name).join(", "),
+                    durationSec: Math.round((t.duration_ms || 180000) / 1000),
+                    cover: img,
+                    color: "#1db954",
+                    src: t.preview_url || ""
+                };
+            });
+    }
+
     async function fetchSpotifyPlaylistTracks() {
         const token = await getValidSpotifyToken();
         if (!token) {
             showAlert("Önce Spotify hesabınızı bağlayın.", "warn");
+            setDiagLog("Hata: Geçerli Spotify oturumu yok. 'Yeniden Bağla'ya basın.", true);
             return;
         }
 
+        const cafe2 = cafesConfig.find(c => c.id === "cafe2");
+        const playlistId = cafe2.spotifyPlaylistId || DEFAULT_SPOTIFY_PLAYLIST_ID;
+        setDiagLog(`Liste (${playlistId}) Spotify'dan isteniyor...`);
+
         try {
-            const resp = await fetch(`https://api.spotify.com/v1/playlists/${PILOT_CAFE_2_PLAYLIST_ID}/tracks?limit=50`, {
+            // 1. Yöntem: Tam playlist nesnesi üzerinden çekme
+            let resp = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}?market=TR`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            const data = await resp.json();
-            if (!data.items) {
-                showAlert("Çalma listesi okunamadı. Listenin erişilebilir olduğundan emin olun.", "warn");
-                return;
+
+            let items = [];
+            if (resp.ok) {
+                const plData = await resp.json();
+                items = (plData.tracks && plData.tracks.items) ? plData.tracks.items : [];
+            } else {
+                // 2. Yöntem: Doğrudan tracks uç noktası
+                const errText = await resp.text();
+                const resp2 = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/tracks?limit=50`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (resp2.ok) {
+                    const trData = await resp2.json();
+                    items = trData.items || [];
+                } else {
+                    setDiagLog(`Spotify API Yanıtı: HTTP ${resp.status} — Spotify geliştirici modu bu liste ID'sine erişimi kısıtladı (${errText.slice(0, 90)}). Yukarıdaki kutudan kendi hesabınızdaki listeyi seçip deneyin.`, true);
+                    showAlert(`Liste çekilemedi (Kod: ${resp.status}). Yukarıdaki açılır listeden hesabınızdaki listeyi seçin.`, "warn");
+                    return;
+                }
             }
 
-            const tracks = data.items
-                .filter(item => item.track && item.track.uri)
-                .map((item, idx) => {
-                    const t = item.track;
-                    const img = (t.album && t.album.images && t.album.images.length > 0)
-                        ? t.album.images[t.album.images.length - 1].url
-                        : null;
-                    return {
-                        id: t.id || `sp_${idx}`,
-                        uri: t.uri,
-                        title: t.name,
-                        artist: t.artists.map(a => a.name).join(", "),
-                        durationSec: Math.round((t.duration_ms || 180000) / 1000),
-                        cover: img,
-                        color: "#1db954",
-                        src: t.preview_url || ""
-                    };
-                });
-
+            const tracks = mapSpotifyItemsToCatalog(items);
             if (tracks.length > 0) {
-                const cafe2 = cafesConfig.find(c => c.id === "cafe2");
                 cafe2.catalog = tracks;
                 saveCafesConfig();
                 cafeStates["cafe2"].currentTrack = { ...tracks[0], requestedBy: null };
                 renderActiveCafe();
-                showAlert(`Spotify çalma listesinden ${tracks.length} şarkı Pilot Kafe 2'ye yüklendi!`, "info");
+                setDiagLog(`✅ Başarılı: ${tracks.length} şarkı Pilot Kafe 2 kataloğuna yüklendi.`);
+                showAlert(`Spotify listesinden ${tracks.length} şarkı yüklendi!`, "info");
+            } else {
+                setDiagLog("Uyarı: Liste boş görünüyor veya yerel (local) dosyalar içeriyor.", true);
+                showAlert("Listede oynatılabilir Spotify parçası bulunamadı.", "warn");
             }
         } catch (err) {
-            showAlert("Spotify listesi çekilirken hata oluştu.", "warn");
+            setDiagLog("Bağlantı hatası: " + err.message, true);
+            showAlert("Spotify listesi çekilirken ağ hatası oluştu.", "warn");
         }
     }
 
@@ -871,14 +974,11 @@
                 method: "POST",
                 headers: { Authorization: `Bearer ${token}` }
             });
-            if (resp.status === 204 || resp.ok) {
-                return true;
-            } else if (resp.status === 404) {
-                showAlert("Aktif Spotify cihazı bulunamadı! Telefonunuzda Spotify'ı açıp bir şarkıyı oynatıp duraklatın.", "warn");
-                return false;
+            if (resp.status === 204 || resp.ok) return true;
+            if (resp.status === 404) {
+                showAlert("Aktif Spotify cihazı bulunamadı! Telefonunuzda Spotify'ı açıp bir şarkıyı oynatın.", "warn");
             } else if (resp.status === 403) {
                 showAlert("Spotify uzaktan kuyruk komutu için Premium hesap gereklidir.", "warn");
-                return false;
             }
         } catch (e) {}
         return false;
@@ -910,8 +1010,7 @@
                 if (data && data.item) {
                     const st = cafeStates["cafe2"];
                     const img = (data.item.album && data.item.album.images && data.item.album.images[0])
-                        ? data.item.album.images[0].url
-                        : null;
+                        ? data.item.album.images[0].url : null;
                     st.currentTrack = {
                         id: data.item.id,
                         uri: data.item.uri,
@@ -928,7 +1027,7 @@
         } catch (e) {}
     }
 
-    // --- YETKİ KONTROLLERİ ---
+    // --- YETKİ & YARDIMCILAR ---
     function isSuperAdmin() {
         return currentUser && currentUser.email.toLowerCase() === SUPER_ADMIN_EMAIL;
     }
@@ -955,7 +1054,7 @@
     function showAlert(msg, type = "info") {
         statusAlert.textContent = msg;
         statusAlert.className = `alert ${type}`;
-        setTimeout(() => { statusAlert.className = "alert"; }, 5000);
+        setTimeout(() => { statusAlert.className = "alert"; }, 5500);
     }
 
     function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
@@ -967,8 +1066,7 @@
         const a = Math.sin(dp / 2) * Math.sin(dp / 2) +
                   Math.cos(p1) * Math.cos(p2) *
                   Math.sin(dl / 2) * Math.sin(dl / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return Math.round(R * c);
+        return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
     function refreshUserGPS() {
@@ -993,8 +1091,7 @@
 
         const lastPick = parseInt(localStorage.getItem(`mbox_last_pick_${currentUser.email}`) || "0", 10);
         if (!lastPick) return 0;
-        const diffSec = Math.floor((Date.now() - lastPick) / 1000);
-        return Math.max(0, COOLDOWN_SECONDS - diffSec);
+        return Math.max(0, COOLDOWN_SECONDS - Math.floor((Date.now() - lastPick) / 1000));
     }
 
     function checkLocationEligibility(cafe) {
@@ -1006,11 +1103,9 @@
             return { ok: false, msg: "Konum izni gerekli! Tarayıcıdan izin verin." };
         }
         const dist = calculateDistanceMeters(userCoords.lat, userCoords.lng, cafe.lat, cafe.lng);
-        if (dist <= MAX_DISTANCE_METERS) {
-            return { ok: true, msg: `Mekandasınız (${dist}m / sınır ${MAX_DISTANCE_METERS}m)` };
-        } else {
-            return { ok: false, msg: `Mekana ${dist}m uzaktasınız (En fazla ${MAX_DISTANCE_METERS}m olmalı)` };
-        }
+        return dist <= MAX_DISTANCE_METERS
+            ? { ok: true, msg: `Mekandasınız (${dist}m / sınır ${MAX_DISTANCE_METERS}m)` }
+            : { ok: false, msg: `Mekana ${dist}m uzaktasınız (En fazla ${MAX_DISTANCE_METERS}m olmalı)` };
     }
 
     // --- SAYFA GEÇİŞLERİ ---
@@ -1058,6 +1153,7 @@
         }
 
         if (cafe.spotifyPlaylistId) {
+            loadUserPlaylistsDropdown();
             syncSpotifyNowPlaying();
         }
 
@@ -1161,7 +1257,6 @@
         const song = cafe.catalog.find(s => s.id === songId);
         if (!song) return;
 
-        // Eğer Pilot Kafe 2 (Spotify) ise doğrudan telefonundaki Spotify kuyruğuna gönder!
         let spotifySent = false;
         if (cafe.spotifyPlaylistId && song.uri) {
             spotifySent = await pushTrackToSpotifyQueue(song.uri);
@@ -1179,7 +1274,7 @@
             if (spotifySent) {
                 showAlert(`🟢 "${song.title}" telefonunuzdaki Spotify sırasına gönderildi!`, "info");
             } else {
-                showAlert(`"${song.title}" MBox sırasına eklendi (Spotify cihaz bağlantısını kontrol edin).`, "info");
+                showAlert(`"${song.title}" MBox sırasına eklendi.`, "info");
             }
         } else {
             showAlert(`"${song.title}" sıraya eklendi! (~${formatTime(waitTotal)} sonra çalacak)`, "info");
@@ -1419,7 +1514,6 @@
             ctaText.textContent = "Şarkı Seç (Listeyi Aç)";
         }
 
-        // Yönetim Paneli & Spotify Kutusu
         const mgrPanel = document.getElementById("cafe-manager-panel");
         const spBox = document.getElementById("spotify-admin-box");
         if (canManage) {
@@ -1445,7 +1539,6 @@
             mgrPanel.classList.add("hidden");
         }
 
-        // Sıra Listesi
         document.getElementById("queue-count").textContent = st.queue.length;
         const queueListEl = document.getElementById("queue-list");
         if (st.queue.length === 0) {
@@ -1648,7 +1741,6 @@
         if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
     }
 
-    // --- ZAMANLAYICI DÖNGÜSÜ ---
     setInterval(() => {
         cafesConfig.forEach(c => {
             const st = cafeStates[c.id];
@@ -1661,14 +1753,12 @@
         renderActiveCafe();
     }, 1000);
 
-    // Spotify'da çalan parçayı her 10 saniyede bir senkronize et
     setInterval(() => {
         if (activeCafeId === "cafe2" && localStorage.getItem("spotify_access_token")) {
             syncSpotifyNowPlaying();
         }
     }, 10000);
 
-    // Başlangıç
     updateUserPillUI();
     renderHome();
     handleSpotifyCallback();
