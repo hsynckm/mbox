@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MBox - Çoklu Mekan Sanal Müzik Kutusu</title>
-    <!-- Leaflet.js Harita Kütüphanesi (Ücretsiz OpenStreetMap) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -13,6 +12,7 @@
             --card: #151922;
             --accent: #f59e0b;
             --accent-glow: rgba(245, 158, 11, 0.35);
+            --spotify: #1db954;
             --blue: #38bdf8;
             --text: #f3f4f6;
             --muted: #9ca3af;
@@ -38,7 +38,6 @@
             overflow-x: hidden;
         }
 
-        /* Üst Bar */
         header {
             display: flex;
             justify-content: space-between;
@@ -49,11 +48,7 @@
             gap: 10px;
         }
 
-        .brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .brand-wrap { display: flex; align-items: center; gap: 10px; }
 
         .back-btn {
             background: var(--card);
@@ -74,10 +69,7 @@
             text-shadow: 0 0 12px var(--accent-glow);
         }
 
-        .brand p {
-            font-size: 0.76rem;
-            color: var(--muted);
-        }
+        .brand p { font-size: 0.76rem; color: var(--muted); }
 
         .user-pill {
             display: flex;
@@ -92,27 +84,10 @@
             white-space: nowrap;
         }
 
-        .user-pill span.dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--muted);
-        }
-
-        .user-pill.logged-in span.dot {
-            background: var(--success);
-            box-shadow: 0 0 8px var(--success);
-        }
-
-        .user-pill.super-admin {
-            border-color: var(--accent);
-            background: rgba(245, 158, 11, 0.14);
-        }
-
-        .user-pill.sub-admin {
-            border-color: var(--blue);
-            background: rgba(56, 189, 248, 0.14);
-        }
+        .user-pill span.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+        .user-pill.logged-in span.dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .user-pill.super-admin { border-color: var(--accent); background: rgba(245, 158, 11, 0.14); }
+        .user-pill.sub-admin { border-color: var(--blue); background: rgba(56, 189, 248, 0.14); }
 
         .role-badge {
             font-size: 0.62rem;
@@ -121,11 +96,9 @@
             border-radius: 5px;
             text-transform: uppercase;
         }
-
         .role-super { background: var(--accent); color: #000; }
         .role-sub { background: var(--blue); color: #000; }
 
-        /* Bildirim Bandı */
         .alert {
             padding: 10px 14px;
             border-radius: 10px;
@@ -134,36 +107,13 @@
             display: none;
             animation: fadeIn 0.25s ease;
         }
-
-        .alert.info {
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--success);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            display: block;
-        }
-
-        .alert.warn {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--danger);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            display: block;
-        }
+        .alert.info { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); display: block; }
+        .alert.warn { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); display: block; }
 
         /* ANA SAYFA: MEKAN LİSTESİ */
-        .home-hero {
-            text-align: center;
-            padding: 12px 10px 18px;
-        }
-
-        .home-hero h2 {
-            font-size: 1.2rem;
-            margin-bottom: 6px;
-        }
-
-        .home-hero p {
-            font-size: 0.84rem;
-            color: var(--muted);
-        }
+        .home-hero { text-align: center; padding: 12px 10px 18px; }
+        .home-hero h2 { font-size: 1.2rem; margin-bottom: 6px; }
+        .home-hero p { font-size: 0.84rem; color: var(--muted); }
 
         .cafe-card {
             background: linear-gradient(145deg, #181d28 0%, #12161f 100%);
@@ -178,27 +128,9 @@
             align-items: center;
             gap: 12px;
         }
-
-        .cafe-card:hover {
-            border-color: var(--accent);
-            transform: translateY(-2px);
-        }
-
-        .cafe-card-info h3 {
-            font-size: 1.05rem;
-            color: #fff;
-            margin-bottom: 4px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .cafe-concept {
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin-bottom: 8px;
-        }
-
+        .cafe-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .cafe-card-info h3 { font-size: 1.05rem; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .cafe-concept { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
         .cafe-now-mini {
             font-size: 0.76rem;
             color: var(--accent);
@@ -207,20 +139,19 @@
             padding: 4px 9px;
             border-radius: 8px;
         }
-
-        .cafe-gps-tag {
-            font-size: 0.72rem;
-            color: var(--muted);
-            margin-top: 6px;
+        .spotify-tag {
+            background: rgba(29, 185, 84, 0.18);
+            color: var(--spotify);
+            border: 1px solid rgba(29, 185, 84, 0.4);
+            font-size: 0.68rem;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 700;
         }
+        .cafe-gps-tag { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+        .cafe-arrow { font-size: 1.3rem; color: var(--accent); font-weight: bold; }
 
-        .cafe-arrow {
-            font-size: 1.3rem;
-            color: var(--accent);
-            font-weight: bold;
-        }
-
-        /* SANAL MÜZİK KUTUSU (JUKEBOX) */
+        /* SANAL MÜZİK KUTUSU */
         .jukebox-cabinet {
             background: linear-gradient(180deg, #232938 0%, #141821 100%);
             border: 2px solid #333c4f;
@@ -239,6 +170,11 @@
             text-align: center;
             position: relative;
             overflow: hidden;
+        }
+
+        .jukebox-arch.spotify-mode {
+            border-color: var(--spotify);
+            box-shadow: 0 0 18px rgba(29, 185, 84, 0.3), inset 0 0 24px rgba(0,0,0,0.8);
         }
 
         .jukebox-label {
@@ -272,21 +208,21 @@
             position: relative;
             transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
         }
-
         .vinyl-disc.spinning { animation: spinRecord 6s linear infinite; }
         .vinyl-disc.ejecting { transform: translateX(180px) rotate(90deg) scale(0.7); opacity: 0; }
         .vinyl-disc.inserting { transform: translateX(-180px) rotate(-90deg) scale(0.7); opacity: 0; }
 
         .vinyl-center {
-            width: 54px;
-            height: 54px;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
             background: var(--accent);
+            background-size: cover;
+            background-position: center;
             display: flex;
             justify-content: center;
             align-items: center;
             border: 2px solid #fff;
-            transition: background 0.4s ease;
         }
 
         .vinyl-hole {
@@ -294,7 +230,7 @@
             height: 10px;
             border-radius: 50%;
             background: #0b0d12;
-            border: 1px solid rgba(255,255,255,0.4);
+            border: 1px solid rgba(255,255,255,0.6);
         }
 
         .tonearm {
@@ -311,9 +247,7 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.6);
             z-index: 3;
         }
-
         .tonearm.lifted { transform: rotate(0deg); }
-
         .tonearm::before {
             content: "";
             position: absolute;
@@ -341,29 +275,9 @@
         .track-artist { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
         .requested-by { font-size: 0.78rem; color: var(--success); margin-top: 4px; min-height: 18px; }
 
-        .progress-container {
-            width: 100%;
-            height: 6px;
-            background: #252b38;
-            border-radius: 3px;
-            margin-top: 10px;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent), #fbbf24);
-            width: 0%;
-            transition: width 0.4s linear;
-        }
-
-        .time-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.72rem;
-            color: var(--muted);
-            margin-top: 5px;
-        }
+        .progress-container { width: 100%; height: 6px; background: #252b38; border-radius: 3px; margin-top: 10px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #fbbf24); width: 0%; transition: width 0.4s linear; }
+        .time-row { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 5px; }
 
         .gps-status-bar {
             margin-top: 10px;
@@ -394,14 +308,8 @@
             align-items: center;
             gap: 8px;
         }
+        .btn-jukebox-select.disabled-state { background: #262c3a; color: var(--muted); box-shadow: none; }
 
-        .btn-jukebox-select.disabled-state {
-            background: #262c3a;
-            color: var(--muted);
-            box-shadow: none;
-        }
-
-        /* KARTLAR & YÖNETİM PANELLERİ */
         .card {
             background: var(--card);
             border: 1px solid var(--border);
@@ -409,25 +317,10 @@
             padding: 14px 16px;
             margin-bottom: 14px;
         }
+        .card.admin-panel-card { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, #16202e 0%, #131822 100%); }
+        .card.super-panel-card { border-color: rgba(245, 158, 11, 0.5); background: linear-gradient(180deg, #221c14 0%, #141822 100%); }
 
-        .card.admin-panel-card {
-            border-color: rgba(56, 189, 248, 0.45);
-            background: linear-gradient(180deg, #16202e 0%, #131822 100%);
-        }
-
-        .card.super-panel-card {
-            border-color: rgba(245, 158, 11, 0.5);
-            background: linear-gradient(180deg, #221c14 0%, #141822 100%);
-        }
-
-        .section-title {
-            font-size: 0.9rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        .section-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
         .queue-item {
             display: flex;
@@ -441,46 +334,19 @@
             border-left: 3px solid var(--accent);
         }
 
-        .btn-small {
-            padding: 7px 11px;
-            border-radius: 8px;
-            border: none;
-            font-weight: 600;
-            font-size: 0.78rem;
-            cursor: pointer;
+        .btn-small { padding: 7px 11px; border-radius: 8px; border: none; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
+        .admin-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .spotify-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
         }
 
-        .admin-btn-row {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
+        #cafe-map { width: 100%; height: 230px; border-radius: 12px; border: 1px solid var(--border); margin: 10px 0; z-index: 1; }
 
-        /* Harita Alanı */
-        #cafe-map {
-            width: 100%;
-            height: 230px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            margin: 10px 0;
-            z-index: 1;
-        }
-
-        .input-row {
-            display: flex;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .input-row input {
-            flex: 1;
-            padding: 9px 11px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            font-size: 0.85rem;
-        }
+        .input-row { display: flex; gap: 8px; margin-top: 8px; }
+        .input-row input { flex: 1; padding: 9px 11px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.85rem; }
 
         .subadmin-chip {
             display: inline-flex;
@@ -494,14 +360,7 @@
             font-size: 0.76rem;
             margin: 4px 4px 0 0;
         }
-
-        .subadmin-chip button {
-            background: none;
-            border: none;
-            color: var(--danger);
-            font-weight: bold;
-            cursor: pointer;
-        }
+        .subadmin-chip button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; }
 
         /* MODALLAR */
         .modal-backdrop {
@@ -514,7 +373,6 @@
             align-items: flex-end;
             z-index: 100;
         }
-
         .modal-backdrop.open { display: flex; }
 
         .modal-sheet {
@@ -529,78 +387,32 @@
             animation: slideUp 0.25s ease;
         }
 
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .close-btn {
-            background: #262c3a;
-            color: var(--text);
-            border: none;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            font-size: 1rem;
-            cursor: pointer;
-        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+        .close-btn { background: #262c3a; color: var(--text); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
 
         .form-group { margin-bottom: 12px; }
         .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
-        .form-group input {
-            width: 100%;
-            padding: 11px 12px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            color: var(--text);
-            font-size: 0.92rem;
-        }
+        .form-group input { width: 100%; padding: 11px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 0.92rem; }
 
         .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-        .auth-tab {
-            flex: 1;
-            padding: 9px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .auth-tab.active {
-            border-color: var(--accent);
-            color: var(--accent);
-            background: rgba(245, 158, 11, 0.1);
-        }
+        .auth-tab { flex: 1; padding: 9px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .auth-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(245, 158, 11, 0.1); }
 
         .song-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 0;
+            padding: 11px 0;
             border-bottom: 1px solid var(--border);
+            gap: 10px;
         }
         .song-item:last-child { border-bottom: none; }
 
-        .song-pick-btn {
-            background: var(--accent);
-            color: #000;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .song-pick-btn:disabled {
-            background: #282e3c;
-            color: var(--muted);
-            cursor: not-allowed;
-        }
+        .song-left { display: flex; align-items: center; gap: 10px; }
+        .song-cover { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; background: #262c3a; }
+
+        .song-pick-btn { background: var(--accent); color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .song-pick-btn:disabled { background: #282e3c; color: var(--muted); cursor: not-allowed; }
 
         .hidden { display: none !important; }
 
@@ -640,7 +452,7 @@
     <!-- EKRAN 2: SEÇİLİ KAFE JUKEBOX EKRANI -->
     <div id="cafe-view" class="hidden">
         <div class="jukebox-cabinet">
-            <div class="jukebox-arch">
+            <div class="jukebox-arch" id="jukebox-arch">
                 <div class="jukebox-label" id="jukebox-cafe-banner">★ MBOX JUKEBOX ★</div>
 
                 <div class="turntable-stage">
@@ -686,26 +498,39 @@
             <div id="queue-list"></div>
         </div>
 
-        <!-- KAFE YÖNETİCİSİ PANELİ (Süper Admin + O Kafenin Yardımcı Admini Görür) -->
+        <!-- KAFE YÖNETİCİSİ PANELİ -->
         <div class="card admin-panel-card hidden" id="cafe-manager-panel">
             <div class="section-title">
                 <span style="color:var(--blue);">🎛️ Kafe Müzik Yönetimi (Yetkili)</span>
             </div>
             <div class="admin-btn-row">
-                <button class="btn-small" id="audio-toggle-btn" style="background:var(--success); color:#000;" onclick="toggleCafeAudio()">🔊 Kafe Sesini Başlat</button>
+                <button class="btn-small" id="audio-toggle-btn" style="background:var(--success); color:#000;" onclick="toggleCafeAudio()">🔊 Tarayıcı Sesini Başlat</button>
                 <button class="btn-small" style="background:#374151; color:#fff;" onclick="adminSkipTrack()">⏭️ Sıradakine Geç</button>
+            </div>
+
+            <!-- SPOTIFY UZAKTAN KUMANDA BÖLÜMÜ (Pilot Kafe 2 İçin) -->
+            <div class="spotify-box hidden" id="spotify-admin-box">
+                <div style="font-size:0.82rem; font-weight:700; color:var(--spotify); margin-bottom:6px;">
+                    🟢 Spotify Uzaktan Kumanda (Playlist: 56zXW2MUE2r2pRsk36AMwM)
+                </div>
+                <p id="spotify-conn-status" style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
+                    Durum: Bağlı değil. Telefonundaki Spotify'a şarkı göndermek için bağlan.
+                </p>
+                <div class="admin-btn-row">
+                    <button class="btn-small" id="spotify-connect-btn" style="background:var(--spotify); color:#000;" onclick="connectSpotifyPKCE()">🔗 Spotify Hesabını Bağla</button>
+                    <button class="btn-small" style="background:#262c3a; color:#fff;" onclick="fetchSpotifyPlaylistTracks()">🔄 Listeyi Yenile</button>
+                    <button class="btn-small" style="background:#262c3a; color:var(--spotify);" onclick="syncSpotifyNowPlaying()">📡 Çalanı Eşitle</button>
+                </div>
             </div>
         </div>
 
-        <!-- SÜPER ADMİN PANELİ (Sadece hsynckm@gmail.com Görür) -->
+        <!-- SÜPER ADMİN PANELİ -->
         <div class="card super-panel-card hidden" id="super-admin-panel">
             <div class="section-title">
                 <span style="color:var(--accent);">👑 Süper Admin: GPS & Yardımcı Admin</span>
             </div>
             <p style="font-size:0.78rem; color:var(--muted);">Haritaya tıklayarak kafenin merkezini belirle (150m çember aktif olur):</p>
-            
             <div id="cafe-map"></div>
-            
             <div class="admin-btn-row" style="margin-bottom:14px;">
                 <button class="btn-small" style="background:var(--accent); color:#000;" onclick="setCafeCoordsFromMyGPS()">📍 Mevcut GPS Konumumu Ata</button>
                 <span id="assigned-coords-label" style="font-size:0.75rem; color:var(--muted); align-self:center;"></span>
@@ -789,13 +614,23 @@
     </div>
 
 <script>
-    // --- SABİTLER ---
+    // --- SABİTLER & SPOTIFY AYARLARI ---
     const SUPER_ADMIN_EMAIL = "hsynckm@gmail.com";
-    const COOLDOWN_SECONDS = 300; // Normal üye: 5 dakika (300 sn)
-    const MAX_DISTANCE_METERS = 150; // 150 metre GPS sınırı
-    const SAMPLE_DURATION = 40; // Deneme parça süresi: 40 sn
+    const COOLDOWN_SECONDS = 300;
+    const MAX_DISTANCE_METERS = 150;
+    const SAMPLE_DURATION = 40;
 
-    // 3 FARKLI KAFE VE KENDİLERİNE ÖZEL LİSTELERİ
+    const SPOTIFY_CLIENT_ID = "298e4246a3f44aafa47346697b7aa678";
+    const SPOTIFY_REDIRECT_URI = "https://hsynckm.github.io/mbox/";
+    const PILOT_CAFE_2_PLAYLIST_ID = "56zXW2MUE2r2pRsk36AMwM";
+    const SPOTIFY_SCOPES = [
+        "playlist-read-private",
+        "playlist-read-collaborative",
+        "user-modify-playback-state",
+        "user-read-playback-state",
+        "user-read-currently-playing"
+    ].join(" ");
+
     const DEFAULT_CAFES = [
         {
             id: "cafe1",
@@ -814,15 +649,13 @@
         {
             id: "cafe2",
             name: "Pilot Kafe 2",
-            concept: "Akustik & Indie Sahne",
+            concept: "Spotify Canlı Çalma Listesi",
+            spotifyPlaylistId: PILOT_CAFE_2_PLAYLIST_ID,
             lat: null,
             lng: null,
             subAdmins: [],
             catalog: [
-                { id: 201, title: "Acoustic Morning", artist: "Indie Café Trio", color: "#ec4899", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
-                { id: 202, title: "Wooden Guitar", artist: "Folk Collective", color: "#f97316", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" },
-                { id: 203, title: "Sunday Breeze", artist: "Acoustic Sessions", color: "#14b8a6", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3" },
-                { id: 204, title: "Paper Lanterns", artist: "Indie Strings", color: "#eab308", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" }
+                { id: 201, title: "Spotify Bağlantısı Bekleniyor...", artist: "Yönetici panelinden Spotify bağlayın", color: "#1db954", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" }
             ]
         },
         {
@@ -841,16 +674,19 @@
         }
     ];
 
-    // --- DURUM YÖNETİMİ ---
+    // --- DURUM ---
     let cafesConfig = JSON.parse(localStorage.getItem("mbox_cafes_config")) || DEFAULT_CAFES;
+    // Eski kayıt varsa Pilot Kafe 2'nin playlist ID'sini koru
+    const c2 = cafesConfig.find(c => c.id === "cafe2");
+    if (c2 && !c2.spotifyPlaylistId) c2.spotifyPlaylistId = PILOT_CAFE_2_PLAYLIST_ID;
+
     let currentUser = JSON.parse(localStorage.getItem("mbox_current_user")) || null;
     let usersDB = JSON.parse(localStorage.getItem("mbox_users_db")) || [];
     let activeCafeId = null;
-    let userCoords = null; // { lat, lng }
+    let userCoords = null;
     let isAudioEnabled = false;
     let pendingOpenCatalogAfterAuth = false;
 
-    // Her kafenin bağımsız canlı oynatıcı durumu
     const cafeStates = {};
     cafesConfig.forEach(c => {
         const firstTrack = c.catalog[Math.floor(Math.random() * c.catalog.length)];
@@ -861,13 +697,236 @@
         };
     });
 
-    // Harita Değişkenleri
     let leafletMap = null;
     let mapMarker = null;
     let mapCircle = null;
-
     const audioPlayer = document.getElementById("audio-player");
     const statusAlert = document.getElementById("status-alert");
+
+    // --- SPOTIFY PKCE OAUTH & API FONKSİYONLARI ---
+    function generateRandomString(length) {
+        const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        const values = crypto.getRandomValues(new Uint8Array(length));
+        return values.reduce((acc, x) => acc + possible[x % possible.length], "");
+    }
+
+    async function sha256(plain) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(plain);
+        return window.crypto.subtle.digest("SHA-256", data);
+    }
+
+    function base64encode(input) {
+        return btoa(String.fromCharCode(...new Uint8Array(input)))
+            .replace(/=/g, "")
+            .replace(/\+/g, "-")
+            .replace(/\//g, "_");
+    }
+
+    async function connectSpotifyPKCE() {
+        const codeVerifier = generateRandomString(64);
+        localStorage.setItem("spotify_code_verifier", codeVerifier);
+        localStorage.setItem("spotify_return_cafe", "cafe2");
+
+        const hashed = await sha256(codeVerifier);
+        const codeChallenge = base64encode(hashed);
+
+        const authUrl = new URL("https://accounts.spotify.com/authorize");
+        authUrl.search = new URLSearchParams({
+            response_type: "code",
+            client_id: SPOTIFY_CLIENT_ID,
+            scope: SPOTIFY_SCOPES,
+            code_challenge_method: "S256",
+            code_challenge: codeChallenge,
+            redirect_uri: SPOTIFY_REDIRECT_URI
+        }).toString();
+
+        window.location.href = authUrl.toString();
+    }
+
+    async function handleSpotifyCallback() {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        if (!code) return;
+
+        const codeVerifier = localStorage.getItem("spotify_code_verifier");
+        if (!codeVerifier) return;
+
+        try {
+            const resp = await fetch("https://accounts.spotify.com/api/token", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({
+                    client_id: SPOTIFY_CLIENT_ID,
+                    grant_type: "authorization_code",
+                    code: code,
+                    redirect_uri: SPOTIFY_REDIRECT_URI,
+                    code_verifier: codeVerifier
+                })
+            });
+            const data = await resp.json();
+            if (data.access_token) {
+                localStorage.setItem("spotify_access_token", data.access_token);
+                if (data.refresh_token) localStorage.setItem("spotify_refresh_token", data.refresh_token);
+                localStorage.setItem("spotify_token_expires", (Date.now() + (data.expires_in * 1000)).toString());
+                window.history.replaceState({}, document.title, SPOTIFY_REDIRECT_URI);
+
+                showAlert("Spotify hesabınız başarıyla bağlandı! Çalma listesi çekiliyor...", "info");
+                enterCafe("cafe2");
+                await fetchSpotifyPlaylistTracks();
+                await syncSpotifyNowPlaying();
+            } else {
+                showAlert("Spotify bağlantısı tamamlanamadı: " + (data.error_description || ""), "warn");
+            }
+        } catch (err) {
+            showAlert("Spotify token hatası oluştu.", "warn");
+        }
+    }
+
+    async function getValidSpotifyToken() {
+        let token = localStorage.getItem("spotify_access_token");
+        const expires = parseInt(localStorage.getItem("spotify_token_expires") || "0", 10);
+        const refreshToken = localStorage.getItem("spotify_refresh_token");
+
+        if (token && Date.now() < expires - 60000) {
+            return token;
+        }
+        if (refreshToken) {
+            try {
+                const resp = await fetch("https://accounts.spotify.com/api/token", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: new URLSearchParams({
+                        client_id: SPOTIFY_CLIENT_ID,
+                        grant_type: "refresh_token",
+                        refresh_token: refreshToken
+                    })
+                });
+                const data = await resp.json();
+                if (data.access_token) {
+                    localStorage.setItem("spotify_access_token", data.access_token);
+                    localStorage.setItem("spotify_token_expires", (Date.now() + (data.expires_in * 1000)).toString());
+                    return data.access_token;
+                }
+            } catch (e) {}
+        }
+        return null;
+    }
+
+    async function fetchSpotifyPlaylistTracks() {
+        const token = await getValidSpotifyToken();
+        if (!token) {
+            showAlert("Önce Spotify hesabınızı bağlayın.", "warn");
+            return;
+        }
+
+        try {
+            const resp = await fetch(`https://api.spotify.com/v1/playlists/${PILOT_CAFE_2_PLAYLIST_ID}/tracks?limit=50`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            const data = await resp.json();
+            if (!data.items) {
+                showAlert("Çalma listesi okunamadı. Listenin erişilebilir olduğundan emin olun.", "warn");
+                return;
+            }
+
+            const tracks = data.items
+                .filter(item => item.track && item.track.uri)
+                .map((item, idx) => {
+                    const t = item.track;
+                    const img = (t.album && t.album.images && t.album.images.length > 0)
+                        ? t.album.images[t.album.images.length - 1].url
+                        : null;
+                    return {
+                        id: t.id || `sp_${idx}`,
+                        uri: t.uri,
+                        title: t.name,
+                        artist: t.artists.map(a => a.name).join(", "),
+                        durationSec: Math.round((t.duration_ms || 180000) / 1000),
+                        cover: img,
+                        color: "#1db954",
+                        src: t.preview_url || ""
+                    };
+                });
+
+            if (tracks.length > 0) {
+                const cafe2 = cafesConfig.find(c => c.id === "cafe2");
+                cafe2.catalog = tracks;
+                saveCafesConfig();
+                cafeStates["cafe2"].currentTrack = { ...tracks[0], requestedBy: null };
+                renderActiveCafe();
+                showAlert(`Spotify çalma listesinden ${tracks.length} şarkı Pilot Kafe 2'ye yüklendi!`, "info");
+            }
+        } catch (err) {
+            showAlert("Spotify listesi çekilirken hata oluştu.", "warn");
+        }
+    }
+
+    async function pushTrackToSpotifyQueue(trackUri) {
+        const token = await getValidSpotifyToken();
+        if (!token || !trackUri) return false;
+
+        try {
+            const resp = await fetch(`https://api.spotify.com/v1/me/player/queue?uri=${encodeURIComponent(trackUri)}`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (resp.status === 204 || resp.ok) {
+                return true;
+            } else if (resp.status === 404) {
+                showAlert("Aktif Spotify cihazı bulunamadı! Telefonunuzda Spotify'ı açıp bir şarkıyı oynatıp duraklatın.", "warn");
+                return false;
+            } else if (resp.status === 403) {
+                showAlert("Spotify uzaktan kuyruk komutu için Premium hesap gereklidir.", "warn");
+                return false;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    async function skipSpotifyDeviceTrack() {
+        const token = await getValidSpotifyToken();
+        if (!token) return false;
+        const resp = await fetch("https://api.spotify.com/v1/me/player/next", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (resp.status === 204 || resp.ok) {
+            setTimeout(syncSpotifyNowPlaying, 800);
+            return true;
+        }
+        return false;
+    }
+
+    async function syncSpotifyNowPlaying() {
+        const token = await getValidSpotifyToken();
+        if (!token) return;
+        try {
+            const resp = await fetch("https://api.spotify.com/v1/me/player/currently-playing", {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (resp.status === 200) {
+                const data = await resp.json();
+                if (data && data.item) {
+                    const st = cafeStates["cafe2"];
+                    const img = (data.item.album && data.item.album.images && data.item.album.images[0])
+                        ? data.item.album.images[0].url
+                        : null;
+                    st.currentTrack = {
+                        id: data.item.id,
+                        uri: data.item.uri,
+                        title: data.item.name,
+                        artist: data.item.artists.map(a => a.name).join(", "),
+                        cover: img,
+                        color: "#1db954",
+                        requestedBy: st.currentTrack.requestedBy || null
+                    };
+                    st.elapsed = Math.floor((data.progress_ms || 0) / 1000);
+                    renderActiveCafe();
+                }
+            }
+        } catch (e) {}
+    }
 
     // --- YETKİ KONTROLLERİ ---
     function isSuperAdmin() {
@@ -887,7 +946,6 @@
         localStorage.setItem("mbox_cafes_config", JSON.stringify(cafesConfig));
     }
 
-    // --- YARDIMCILAR ---
     function formatTime(sec) {
         const m = Math.floor(sec / 60);
         const s = Math.floor(sec % 60);
@@ -897,10 +955,9 @@
     function showAlert(msg, type = "info") {
         statusAlert.textContent = msg;
         statusAlert.className = `alert ${type}`;
-        setTimeout(() => { statusAlert.className = "alert"; }, 4500);
+        setTimeout(() => { statusAlert.className = "alert"; }, 5000);
     }
 
-    // Haversine Formülü: İki GPS noktası arası mesafe (Metre)
     function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
         const R = 6371e3;
         const p1 = lat1 * Math.PI / 180;
@@ -915,10 +972,7 @@
     }
 
     function refreshUserGPS() {
-        if (!navigator.geolocation) {
-            showAlert("Tarayıcınız GPS konum servisini desteklemiyor.", "warn");
-            return;
-        }
+        if (!navigator.geolocation) return;
         navigator.geolocation.getCurrentPosition(
             (pos) => {
                 userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -935,7 +989,7 @@
     function getUserCooldownRemaining() {
         if (!currentUser) return 0;
         const cafe = cafesConfig.find(c => c.id === activeCafeId);
-        if (hasCafeManageRight(cafe)) return 0; // Yetkililere süre sınırı yok
+        if (hasCafeManageRight(cafe)) return 0;
 
         const lastPick = parseInt(localStorage.getItem(`mbox_last_pick_${currentUser.email}`) || "0", 10);
         if (!lastPick) return 0;
@@ -949,7 +1003,7 @@
             return { ok: true, msg: "Konum kilidi henüz atanmadı (Açık erişim)" };
         }
         if (!userCoords) {
-            return { ok: false, msg: "Konum izni gerekli! Lütfen tarayıcıdan konum izni verin." };
+            return { ok: false, msg: "Konum izni gerekli! Tarayıcıdan izin verin." };
         }
         const dist = calculateDistanceMeters(userCoords.lat, userCoords.lng, cafe.lat, cafe.lng);
         if (dist <= MAX_DISTANCE_METERS) {
@@ -967,10 +1021,11 @@
             const gpsInfo = (cafe.lat !== null)
                 ? `📍 GPS Konumu Tanımlı (150m Sınırı Aktif)`
                 : `📍 Konum Henüz Atanmadı`;
+            const spBadge = cafe.spotifyPlaylistId ? `<span class="spotify-tag">Spotify API</span>` : "";
             return `
                 <div class="cafe-card" onclick="enterCafe('${cafe.id}')">
                     <div class="cafe-card-info">
-                        <h3>${cafe.name}</h3>
+                        <h3>${cafe.name} ${spBadge}</h3>
                         <div class="cafe-concept">${cafe.concept}</div>
                         <div class="cafe-now-mini">🎵 Çalan: ${st.currentTrack.title}</div>
                         <div class="cafe-gps-tag">${gpsInfo}</div>
@@ -994,8 +1049,17 @@
         document.getElementById("header-subtitle").textContent = cafe.concept;
         document.getElementById("jukebox-cafe-banner").textContent = `★ ${cafe.name.toUpperCase()} JUKEBOX ★`;
 
-        audioPlayer.src = st.currentTrack.src;
-        if (isAudioEnabled) audioPlayer.play().catch(() => {});
+        const arch = document.getElementById("jukebox-arch");
+        arch.classList.toggle("spotify-mode", Boolean(cafe.spotifyPlaylistId));
+
+        if (!cafe.spotifyPlaylistId && st.currentTrack.src) {
+            audioPlayer.src = st.currentTrack.src;
+            if (isAudioEnabled) audioPlayer.play().catch(() => {});
+        }
+
+        if (cafe.spotifyPlaylistId) {
+            syncSpotifyNowPlaying();
+        }
 
         refreshUserGPS();
         renderActiveCafe();
@@ -1007,7 +1071,6 @@
         document.getElementById("home-view").classList.remove("hidden");
         document.getElementById("cafe-view").classList.add("hidden");
         document.getElementById("back-home-btn").classList.add("hidden");
-
         document.getElementById("header-title").textContent = "MBox";
         document.getElementById("header-subtitle").textContent = "Mekanını Seç, Müziğe Katıl";
         renderHome();
@@ -1023,7 +1086,8 @@
             nextTrack = st.queue.shift();
         } else {
             const others = cafe.catalog.filter(s => s.id !== st.currentTrack.id);
-            const rnd = others[Math.floor(Math.random() * others.length)];
+            const pool = others.length > 0 ? others : cafe.catalog;
+            const rnd = pool[Math.floor(Math.random() * pool.length)];
             nextTrack = { ...rnd, requestedBy: null };
         }
 
@@ -1039,8 +1103,10 @@
                 st.elapsed = 0;
                 disc.classList.remove("ejecting");
                 disc.classList.add("inserting");
-                audioPlayer.src = st.currentTrack.src;
-                if (isAudioEnabled) audioPlayer.play().catch(() => {});
+                if (!cafe.spotifyPlaylistId && st.currentTrack.src) {
+                    audioPlayer.src = st.currentTrack.src;
+                    if (isAudioEnabled) audioPlayer.play().catch(() => {});
+                }
                 renderActiveCafe();
 
                 requestAnimationFrame(() => {
@@ -1055,15 +1121,17 @@
             st.currentTrack = nextTrack;
             st.elapsed = 0;
             if (activeCafeId === cafeId) {
-                audioPlayer.src = st.currentTrack.src;
-                if (isAudioEnabled) audioPlayer.play().catch(() => {});
+                if (!cafe.spotifyPlaylistId && st.currentTrack.src) {
+                    audioPlayer.src = st.currentTrack.src;
+                    if (isAudioEnabled) audioPlayer.play().catch(() => {});
+                }
                 renderActiveCafe();
             }
         }
     }
 
     // --- ŞARKI SEÇİMİ ---
-    function selectSong(songId) {
+    async function selectSong(songId) {
         const cafe = cafesConfig.find(c => c.id === activeCafeId);
         const st = cafeStates[activeCafeId];
 
@@ -1093,6 +1161,12 @@
         const song = cafe.catalog.find(s => s.id === songId);
         if (!song) return;
 
+        // Eğer Pilot Kafe 2 (Spotify) ise doğrudan telefonundaki Spotify kuyruğuna gönder!
+        let spotifySent = false;
+        if (cafe.spotifyPlaylistId && song.uri) {
+            spotifySent = await pushTrackToSpotifyQueue(song.uri);
+        }
+
         const waitTotal = Math.max(0, SAMPLE_DURATION - st.elapsed) + (st.queue.length * SAMPLE_DURATION);
         st.queue.push({ ...song, requestedBy: currentUser.name });
 
@@ -1101,7 +1175,15 @@
         }
 
         closeModals();
-        showAlert(`"${song.title}" sıraya eklendi! (~${formatTime(waitTotal)} sonra çalacak)`, "info");
+        if (cafe.spotifyPlaylistId) {
+            if (spotifySent) {
+                showAlert(`🟢 "${song.title}" telefonunuzdaki Spotify sırasına gönderildi!`, "info");
+            } else {
+                showAlert(`"${song.title}" MBox sırasına eklendi (Spotify cihaz bağlantısını kontrol edin).`, "info");
+            }
+        } else {
+            showAlert(`"${song.title}" sıraya eklendi! (~${formatTime(waitTotal)} sonra çalacak)`, "info");
+        }
         renderActiveCafe();
     }
 
@@ -1113,21 +1195,30 @@
         isAudioEnabled = !isAudioEnabled;
         const btn = document.getElementById("audio-toggle-btn");
         if (isAudioEnabled) {
-            btn.textContent = "🔇 Kafe Sesini Durdur";
+            btn.textContent = "🔇 Tarayıcı Sesini Durdur";
             btn.style.background = "#ef4444";
             btn.style.color = "#fff";
             audioPlayer.play().catch(() => {});
         } else {
-            btn.textContent = "🔊 Kafe Sesini Başlat";
+            btn.textContent = "🔊 Tarayıcı Sesini Başlat";
             btn.style.background = "#10b981";
             btn.style.color = "#000";
             audioPlayer.pause();
         }
     }
 
-    function adminSkipTrack() {
+    async function adminSkipTrack() {
         const cafe = cafesConfig.find(c => c.id === activeCafeId);
         if (!hasCafeManageRight(cafe)) return;
+
+        if (cafe.spotifyPlaylistId) {
+            const skipped = await skipSpotifyDeviceTrack();
+            if (skipped) {
+                advanceCafeTrack(activeCafeId, true);
+                showAlert("🟢 Telefonunuzdaki Spotify uygulamasında sonraki parçaya geçildi!", "info");
+                return;
+            }
+        }
         advanceCafeTrack(activeCafeId, true);
         showAlert("Yetkili müdahalesi: Sıradaki parçaya geçildi.", "info");
     }
@@ -1143,7 +1234,7 @@
         }
     }
 
-    // --- SÜPER ADMİN HARİTA & YARDIMCI ADMİN ATAMA ---
+    // --- SÜPER ADMİN HARİTA & YARDIMCI ADMİN ---
     function setupSuperAdminMap(cafe) {
         const panel = document.getElementById("super-admin-panel");
         if (!isSuperAdmin()) {
@@ -1265,7 +1356,7 @@
         `).join("");
     }
 
-    // --- AKTİF KAFE EKRAN ÇİZİMİ ---
+    // --- EKRAN ÇİZİMİ ---
     function renderActiveCafe() {
         updateUserPillUI();
         if (!activeCafeId) {
@@ -1277,10 +1368,17 @@
         const st = cafeStates[activeCafeId];
         const canManage = hasCafeManageRight(cafe);
 
-        // Plak & Parça
         document.getElementById("current-title").textContent = st.currentTrack.title;
         document.getElementById("current-artist").textContent = st.currentTrack.artist;
-        document.getElementById("vinyl-center").style.background = st.currentTrack.color;
+
+        const vCenter = document.getElementById("vinyl-center");
+        if (st.currentTrack.cover) {
+            vCenter.style.backgroundImage = `url('${st.currentTrack.cover}')`;
+            vCenter.style.backgroundColor = "#1db954";
+        } else {
+            vCenter.style.backgroundImage = "none";
+            vCenter.style.backgroundColor = st.currentTrack.color || "#f59e0b";
+        }
 
         const badge = document.getElementById("play-status-badge");
         const reqBy = document.getElementById("requested-by");
@@ -1290,23 +1388,22 @@
             badge.style.color = "#10b981";
             reqBy.textContent = `✨ ${st.currentTrack.requestedBy} seçti`;
         } else {
-            badge.textContent = "OTOMATİK KAFE AKIŞI (RANDOM)";
-            badge.style.background = "rgba(245, 158, 11, 0.18)";
-            badge.style.color = "#f59e0b";
+            badge.textContent = cafe.spotifyPlaylistId ? "SPOTIFY CANLI AKIŞ" : "OTOMATİK KAFE AKIŞI (RANDOM)";
+            badge.style.background = cafe.spotifyPlaylistId ? "rgba(29, 185, 84, 0.2)" : "rgba(245, 158, 11, 0.18)";
+            badge.style.color = cafe.spotifyPlaylistId ? "#1db954" : "#f59e0b";
             reqBy.textContent = "";
         }
 
+        const dur = st.currentTrack.durationSec || SAMPLE_DURATION;
         document.getElementById("elapsed-time").textContent = formatTime(st.elapsed);
-        document.getElementById("total-time").textContent = formatTime(SAMPLE_DURATION);
-        document.getElementById("progress-bar").style.width = `${Math.min(100, (st.elapsed / SAMPLE_DURATION) * 100)}%`;
+        document.getElementById("total-time").textContent = formatTime(dur);
+        document.getElementById("progress-bar").style.width = `${Math.min(100, (st.elapsed / dur) * 100)}%`;
 
-        // Konum Durumu
         const locCheck = checkLocationEligibility(cafe);
         const gpsTextEl = document.getElementById("gps-distance-text");
         gpsTextEl.textContent = (locCheck.ok ? "✅ " : "⛔ ") + locCheck.msg;
         gpsTextEl.style.color = locCheck.ok ? "var(--success)" : "var(--danger)";
 
-        // Şarkı Seç Butonu
         const ctaBtn = document.getElementById("open-catalog-btn");
         const ctaText = document.getElementById("cta-btn-text");
         const rem = getUserCooldownRemaining();
@@ -1322,10 +1419,28 @@
             ctaText.textContent = "Şarkı Seç (Listeyi Aç)";
         }
 
-        // Kafe Yönetim Paneli Görünürlüğü
+        // Yönetim Paneli & Spotify Kutusu
         const mgrPanel = document.getElementById("cafe-manager-panel");
+        const spBox = document.getElementById("spotify-admin-box");
         if (canManage) {
             mgrPanel.classList.remove("hidden");
+            if (cafe.spotifyPlaylistId) {
+                spBox.classList.remove("hidden");
+                const hasToken = Boolean(localStorage.getItem("spotify_access_token"));
+                const spStatus = document.getElementById("spotify-conn-status");
+                const spBtn = document.getElementById("spotify-connect-btn");
+                if (hasToken) {
+                    spStatus.textContent = "✅ Spotify bağlı! Seçilen şarkılar telefonunuzdaki Spotify sırasına gönderiliyor.";
+                    spStatus.style.color = "#1db954";
+                    spBtn.textContent = "🔄 Yeniden Bağla";
+                } else {
+                    spStatus.textContent = "Durum: Bağlı değil. Telefonunuzdaki Spotify'a şarkı göndermek için bağlanın.";
+                    spStatus.style.color = "var(--muted)";
+                    spBtn.textContent = "🔗 Spotify Hesabını Bağla";
+                }
+            } else {
+                spBox.classList.add("hidden");
+            }
         } else {
             mgrPanel.classList.add("hidden");
         }
@@ -1334,13 +1449,13 @@
         document.getElementById("queue-count").textContent = st.queue.length;
         const queueListEl = document.getElementById("queue-list");
         if (st.queue.length === 0) {
-            queueListEl.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">Sırada müşteri isteği yok. Kafe listesi karışık çalıyor.</p>`;
+            queueListEl.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">Sırada müşteri isteği yok. Kafe listesi çalıyor.</p>`;
             document.getElementById("wait-estimate").textContent = "Sıra boş";
         } else {
-            let acc = Math.max(0, SAMPLE_DURATION - st.elapsed);
+            let acc = Math.max(0, dur - st.elapsed);
             queueListEl.innerHTML = st.queue.map((item, i) => {
                 const w = formatTime(acc);
-                acc += SAMPLE_DURATION;
+                acc += (item.durationSec || SAMPLE_DURATION);
                 const removeBtn = canManage
                     ? `<button class="btn-small" style="background:rgba(239,68,68,0.2); color:var(--danger); margin-left:8px;" onclick="adminRemoveFromQueue(${i})">Kaldır</button>`
                     : "";
@@ -1393,13 +1508,22 @@
             if (isPlaying) { label = "Çalıyor"; disabled = true; }
             else if (isQueued) { label = "Sırada"; disabled = true; }
 
+            const coverHtml = song.cover
+                ? `<img src="${song.cover}" class="song-cover" alt="">`
+                : `<div class="song-cover" style="display:flex;align-items:center;justify-content:center;color:var(--accent);">🎵</div>`;
+
+            const durText = song.durationSec ? formatTime(song.durationSec) : "0:40";
+
             return `
                 <div class="song-item">
-                    <div>
-                        <div style="font-weight:600; font-size:0.95rem;">${song.title}</div>
-                        <div style="font-size:0.78rem; color:var(--muted);">${song.artist} • 0:40</div>
+                    <div class="song-left">
+                        ${coverHtml}
+                        <div>
+                            <div style="font-weight:600; font-size:0.94rem;">${song.title}</div>
+                            <div style="font-size:0.78rem; color:var(--muted);">${song.artist} • ${durText}</div>
+                        </div>
                     </div>
-                    <button class="song-pick-btn" onclick="selectSong(${song.id})" ${disabled ? "disabled" : ""}>${label}</button>
+                    <button class="song-pick-btn" onclick="selectSong('${song.id}')" ${disabled ? "disabled" : ""}>${label}</button>
                 </div>
             `;
         }).join("");
@@ -1524,21 +1648,30 @@
         if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
     }
 
-    // --- 1 SANİYELİK ANA DÖNGÜ ---
+    // --- ZAMANLAYICI DÖNGÜSÜ ---
     setInterval(() => {
         cafesConfig.forEach(c => {
             const st = cafeStates[c.id];
+            const dur = st.currentTrack.durationSec || SAMPLE_DURATION;
             st.elapsed++;
-            if (st.elapsed >= SAMPLE_DURATION) {
+            if (st.elapsed >= dur) {
                 advanceCafeTrack(c.id, true);
             }
         });
         renderActiveCafe();
     }, 1000);
 
+    // Spotify'da çalan parçayı her 10 saniyede bir senkronize et
+    setInterval(() => {
+        if (activeCafeId === "cafe2" && localStorage.getItem("spotify_access_token")) {
+            syncSpotifyNowPlaying();
+        }
+    }, 10000);
+
     // Başlangıç
     updateUserPillUI();
     renderHome();
+    handleSpotifyCallback();
 </script>
 </body>
 </html>
