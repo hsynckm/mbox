@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MBox - Çoklu Mekan Sanal Müzik Kutusu</title>
+    <title>MBox - Daha ne olsun?</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -32,8 +32,8 @@
         body {
             background-color: var(--bg);
             color: var(--text);
-            padding: 16px;
-            max-width: 560px;
+            padding: 14px;
+            max-width: 460px;
             margin: 0 auto;
             padding-bottom: 70px;
             overflow-x: hidden;
@@ -43,9 +43,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 14px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             gap: 8px;
         }
 
@@ -57,33 +57,38 @@
             color: var(--text);
             padding: 7px 10px;
             border-radius: 10px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
         }
 
-        /* YENİ LOGO VE AMBLEM STİLİ */
+        /* BELİRGİN MBOX LOGOSU */
         .app-logo-circle {
-            width: 48px;
-            height: 48px;
+            width: 54px;
+            height: 54px;
             border-radius: 50%;
             border: 2px solid var(--accent);
-            box-shadow: 0 0 10px var(--accent-glow);
+            box-shadow: 0 0 14px var(--accent-glow);
             object-fit: cover;
             flex-shrink: 0;
+            background: #0e1118;
         }
 
+        .brand { min-width: 0; }
         .brand h1 {
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
             color: var(--accent);
             text-shadow: 0 0 12px var(--accent-glow);
             line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .brand p { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+        .brand p { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 
         .header-actions {
             display: flex;
@@ -96,9 +101,9 @@
             background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(244, 63, 94, 0.2));
             border: 1px solid rgba(245, 158, 11, 0.45);
             color: #fbbf24;
-            padding: 6px 10px;
+            padding: 6px 9px;
             border-radius: 99px;
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             font-weight: 800;
             cursor: pointer;
             white-space: nowrap;
@@ -110,9 +115,9 @@
             gap: 6px;
             background: var(--card);
             border: 1px solid var(--border);
-            padding: 6px 11px;
+            padding: 6px 10px;
             border-radius: 99px;
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             cursor: pointer;
             white-space: nowrap;
         }
@@ -131,7 +136,7 @@
         }
 
         .role-badge {
-            font-size: 0.6rem;
+            font-size: 0.58rem;
             font-weight: 800;
             padding: 2px 5px;
             border-radius: 5px;
@@ -143,24 +148,38 @@
         .alert {
             padding: 10px 14px;
             border-radius: 10px;
-            font-size: 0.84rem;
-            margin-bottom: 14px;
+            font-size: 0.82rem;
+            margin-bottom: 12px;
             display: none;
             animation: fadeIn 0.25s ease;
         }
         .alert.info { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); display: block; }
         .alert.warn { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); display: block; }
 
-        .home-hero { text-align: center; padding: 10px 10px 16px; }
-        .home-hero h2 { font-size: 1.2rem; margin-bottom: 6px; }
-        .home-hero p { font-size: 0.84rem; color: var(--muted); }
+        /* ANA SAYFA HERO + BÜYÜK MBOX AMBLEMİ */
+        .home-hero {
+            text-align: center;
+            padding: 6px 8px 14px;
+        }
+        .hero-logo-big {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            box-shadow: 0 0 24px var(--accent-glow);
+            margin-bottom: 10px;
+            background: #0e1118;
+        }
+        .home-hero h2 { font-size: 1.15rem; margin-bottom: 4px; }
+        .home-hero p { font-size: 0.8rem; color: var(--muted); }
 
         .top10-banner-card {
             background: linear-gradient(135deg, #221a14 0%, #1d1522 100%);
             border: 1px solid rgba(245, 158, 11, 0.45);
             border-radius: 14px;
-            padding: 12px 15px;
-            margin-bottom: 14px;
+            padding: 11px 14px;
+            margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -168,68 +187,81 @@
         }
         .top10-banner-card:hover { border-color: var(--accent); }
 
-        /* KAFE KARTI VE AMBLEM STİLİ */
+        /* KOMPAKT VE DOLU KAFE KARTLARI + BÜYÜK MEKAN AMBLEMİ */
         .cafe-card {
             background: linear-gradient(145deg, #181d28 0%, #12161f 100%);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 14px;
+            padding: 12px;
+            margin-bottom: 12px;
             cursor: pointer;
             transition: transform 0.18s ease, border-color 0.2s ease;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
         }
         .cafe-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-        .cafe-card-info { flex: 1; min-width: 0; }
-        .cafe-card-info h3 { font-size: 1.05rem; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
-        
+
         .cafe-badge-img {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
+            width: 86px;
+            height: 86px;
+            border-radius: 14px;
+            border: 2px solid rgba(245, 158, 11, 0.35);
             object-fit: cover;
-            background: #232938;
+            background: #1f2636;
             flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
         }
-        
-        .cafe-concept { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+
+        .cafe-card-info { flex: 1; min-width: 0; }
+        .cafe-card-info h3 {
+            font-size: 1.04rem;
+            color: #fff;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .cafe-concept { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
         .cafe-now-mini {
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             color: var(--accent);
-            background: rgba(245, 158, 11, 0.1);
+            background: rgba(245, 158, 11, 0.12);
             display: inline-block;
-            padding: 4px 9px;
+            padding: 4px 8px;
             border-radius: 8px;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .spotify-tag {
             background: rgba(29, 185, 84, 0.18);
             color: var(--spotify);
             border: 1px solid rgba(29, 185, 84, 0.4);
-            font-size: 0.68rem;
-            padding: 2px 7px;
+            font-size: 0.65rem;
+            padding: 2px 6px;
             border-radius: 6px;
             font-weight: 700;
         }
-        .cafe-gps-tag { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
-        .cafe-arrow { font-size: 1.3rem; color: var(--accent); font-weight: bold; }
+        .cafe-gps-tag { font-size: 0.7rem; color: var(--muted); margin-top: 5px; }
+        .cafe-arrow { font-size: 1.35rem; color: var(--accent); font-weight: bold; flex-shrink: 0; }
 
+        /* JUKEBOX & BÜYÜTÜLMÜŞ PLAK KAPAĞI */
         .jukebox-cabinet {
             background: linear-gradient(180deg, #232938 0%, #141821 100%);
             border: 2px solid #333c4f;
-            border-radius: 28px 28px 18px 18px;
-            padding: 18px 16px;
+            border-radius: 26px 26px 18px 18px;
+            padding: 16px 14px;
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(245, 158, 11, 0.08);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .jukebox-arch {
             border: 2px solid var(--accent);
-            border-radius: 140px 140px 16px 16px;
-            padding: 20px 14px 16px;
+            border-radius: 130px 130px 16px 16px;
+            padding: 18px 12px 14px;
             background: radial-gradient(circle at center, #1f2636 0%, #0e1118 100%);
             box-shadow: 0 0 18px var(--accent-glow), inset 0 0 24px rgba(0,0,0,0.8);
             text-align: center;
@@ -244,16 +276,16 @@
 
         .jukebox-label {
             font-size: 0.68rem;
-            letter-spacing: 2.5px;
+            letter-spacing: 2px;
             text-transform: uppercase;
             color: var(--accent);
             font-weight: 700;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .turntable-stage {
             position: relative;
-            height: 162px;
+            height: 184px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -261,26 +293,27 @@
         }
 
         .vinyl-disc {
-            width: 148px;
-            height: 148px;
+            width: 170px;
+            height: 170px;
             border-radius: 50%;
             background: repeating-radial-gradient(#111 0, #111 3px, #1e1e24 4px, #111 5px);
             border: 3px solid #2c3240;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.75);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.8);
             display: flex;
             justify-content: center;
             align-items: center;
             position: relative;
             transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
         }
-        .vinyl-disc.spinning { animation: spinRecord 6s linear infinite; }
+        .vinyl-disc.spinning { animation: spinRecord 6.5s linear infinite; }
         .vinyl-disc.paused { animation-play-state: paused; }
         .vinyl-disc.ejecting { transform: translateX(180px) rotate(90deg) scale(0.7); opacity: 0; }
         .vinyl-disc.inserting { transform: translateX(-180px) rotate(-90deg) scale(0.7); opacity: 0; }
 
+        /* BÜYÜTÜLMÜŞ ŞARKI KAPAĞI */
         .vinyl-center {
-            width: 56px;
-            height: 56px;
+            width: 96px;
+            height: 96px;
             border-radius: 50%;
             background: var(--accent);
             background-size: cover;
@@ -288,23 +321,24 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            border: 2px solid #fff;
+            border: 2.5px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.65);
         }
 
         .vinyl-hole {
-            width: 10px;
-            height: 10px;
+            width: 12px;
+            height: 12px;
             border-radius: 50%;
             background: #0b0d12;
-            border: 1px solid rgba(255,255,255,0.6);
+            border: 1.5px solid rgba(255,255,255,0.75);
         }
 
         .tonearm {
             position: absolute;
-            right: 26px;
+            right: 16px;
             top: 8px;
             width: 8px;
-            height: 90px;
+            height: 96px;
             background: linear-gradient(90deg, #9ca3af, #e5e7eb, #6b7280);
             border-radius: 4px;
             transform-origin: top center;
@@ -337,10 +371,10 @@
             margin-bottom: 6px;
         }
 
-        .track-title { font-size: 1.12rem; font-weight: 700; color: #fff; }
-        .track-artist { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+        .track-title { font-size: 1.1rem; font-weight: 700; color: #fff; }
+        .track-artist { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
         .requested-by {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: var(--success);
             margin-top: 6px;
             min-height: 24px;
@@ -364,7 +398,7 @@
             border: none;
             color: var(--text);
             padding: 4px 9px;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
@@ -374,6 +408,7 @@
         .like-heart-btn.liked {
             background: rgba(244, 63, 94, 0.28);
             color: #fda4af;
+            cursor: default;
         }
         .like-count-btn {
             background: rgba(0, 0, 0, 0.25);
@@ -381,7 +416,7 @@
             border-left: 1px solid rgba(244, 63, 94, 0.3);
             color: #fda4af;
             padding: 4px 9px;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 700;
             cursor: pointer;
             text-decoration: underline;
@@ -402,12 +437,13 @@
             margin-top: 10px;
             padding: 7px 10px;
             border-radius: 8px;
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             background: rgba(255, 255, 255, 0.04);
             color: var(--muted);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 6px;
         }
 
         .cloud-badge {
@@ -419,9 +455,9 @@
 
         .btn-jukebox-select {
             width: 100%;
-            margin-top: 14px;
-            padding: 15px 18px;
-            font-size: 1.02rem;
+            margin-top: 12px;
+            padding: 14px 16px;
+            font-size: 1rem;
             font-weight: 800;
             color: #0b0d12;
             background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
@@ -440,28 +476,28 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 14px;
-            padding: 14px 16px;
-            margin-bottom: 14px;
+            padding: 13px 14px;
+            margin-bottom: 12px;
         }
         .card.admin-panel-card { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, #16202e 0%, #131822 100%); }
         .card.super-panel-card { border-color: rgba(245, 158, 11, 0.5); background: linear-gradient(180deg, #221c14 0%, #141822 100%); }
 
-        .section-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .section-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
         .queue-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 12px;
+            padding: 10px 11px;
             background: var(--bg);
             border-radius: 10px;
             margin-bottom: 8px;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             border-left: 3px solid var(--accent);
             gap: 8px;
         }
 
-        .btn-small { padding: 7px 11px; border-radius: 8px; border: none; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
+        .btn-small { padding: 7px 11px; border-radius: 8px; border: none; font-weight: 600; font-size: 0.76rem; cursor: pointer; }
         .admin-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
         .spotify-box {
@@ -485,7 +521,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: var(--text);
             background: rgba(29, 185, 84, 0.08);
             border: 1px solid rgba(29, 185, 84, 0.25);
@@ -497,7 +533,7 @@
         .toggle-row input { width: 16px; height: 16px; accent-color: var(--spotify); cursor: pointer; }
 
         .diag-box {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             color: var(--muted);
             background: rgba(0, 0, 0, 0.3);
             padding: 7px 10px;
@@ -506,10 +542,10 @@
             line-height: 1.4;
         }
 
-        #cafe-map { width: 100%; height: 230px; border-radius: 12px; border: 1px solid var(--border); margin: 10px 0; z-index: 1; }
+        #cafe-map { width: 100%; height: 220px; border-radius: 12px; border: 1px solid var(--border); margin: 10px 0; z-index: 1; }
 
         .input-row { display: flex; gap: 8px; margin-top: 8px; }
-        .input-row input { flex: 1; padding: 9px 11px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.85rem; }
+        .input-row input { flex: 1; padding: 9px 11px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.84rem; }
 
         .subadmin-chip {
             display: inline-flex;
@@ -520,7 +556,7 @@
             color: var(--blue);
             padding: 4px 10px;
             border-radius: 99px;
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             margin: 4px 4px 0 0;
         }
         .subadmin-chip button { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; }
@@ -542,9 +578,9 @@
             border-top: 2px solid var(--accent);
             border-radius: 22px 22px 0 0;
             width: 100%;
-            max-width: 560px;
+            max-width: 460px;
             max-height: 86vh;
-            padding: 20px 18px 28px;
+            padding: 18px 16px 26px;
             overflow-y: auto;
             animation: slideUp 0.25s ease;
         }
@@ -553,8 +589,8 @@
         .close-btn { background: #262c3a; color: var(--text); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
 
         .form-group { margin-bottom: 12px; text-align: left; }
-        .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
-        .form-group input, .form-group select { width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 0.9rem; }
+        .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 0.88rem; }
 
         .form-grid-2 {
             display: grid;
@@ -562,15 +598,25 @@
             gap: 10px;
         }
 
-        /* TEK FOTOĞRAF YÜKLEME ALANI */
-        .photo-single-wrapper {
+        .photo-upload-box, .photo-single-wrapper {
             background: var(--bg);
             border: 1px dashed var(--border);
             border-radius: 12px;
-            padding: 16px;
+            padding: 14px;
             text-align: center;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
+        .photo-preview-img {
+            width: 74px;
+            height: 74px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: #232938;
+            display: block;
+            margin: 0 auto 8px;
+            border: 1px solid var(--border);
+        }
+        .photo-preview-img.round { border-radius: 50%; }
 
         .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
         .auth-tab { flex: 1; padding: 9px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; font-weight: 600; cursor: pointer; }
@@ -580,14 +626,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 11px 0;
+            padding: 10px 0;
             border-bottom: 1px solid var(--border);
             gap: 10px;
         }
         .song-item:last-child { border-bottom: none; }
 
-        .song-left { display: flex; align-items: center; gap: 10px; }
-        .song-cover { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; background: #262c3a; }
+        .song-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .song-cover { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; background: #262c3a; flex-shrink: 0; }
 
         .song-pick-btn { background: var(--accent); color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .song-pick-btn:disabled { background: #282e3c; color: var(--muted); cursor: not-allowed; }
@@ -645,8 +691,8 @@
             text-align: center;
         }
         .profile-avatar {
-            width: 78px;
-            height: 78px;
+            width: 82px;
+            height: 82px;
             border-radius: 50%;
             background: linear-gradient(135deg, var(--accent), var(--pink));
             color: #000;
@@ -700,8 +746,7 @@
     <header>
         <div class="brand-wrap">
             <button class="back-btn hidden" id="back-home-btn" onclick="goHome()">← Kafeler</button>
-            <!-- YENİ MBOX LOGOSU -->
-            <img src="https://lh3.googleusercontent.com/d/1Zp71e067FFr2M_bQ_2V4m6Wj8v1vA36B" class="app-logo-circle" alt="MBox">
+            <img src="logo.png" id="header-logo-img" class="app-logo-circle" alt="MBox" onerror="this.style.display='none'">
             <div class="brand">
                 <h1 id="header-title">MBox</h1>
                 <p id="header-subtitle">Daha ne olsun?</p>
@@ -722,14 +767,15 @@
     <!-- EKRAN 1: ANA SAYFA (KAFE LİSTESİ) -->
     <div id="home-view">
         <div class="home-hero">
-            <h2>Bulunduğun Kafeyi Seç</h2>
-            <p>Her mekanın kendi onaylı şarkı listesi ve ortak canlı sırası vardır.</p>
+            <img src="logo.png" class="hero-logo-big" alt="MBox - Daha ne olsun?" onerror="this.style.display='none'">
+            <h2>Bulunduğun Mekanı Seç</h2>
+            <p>Mekanın canlı müzik sırasına katıl, beğeni topla.</p>
         </div>
 
         <div class="top10-banner-card" onclick="openTop10Modal()">
             <div>
-                <strong style="color:#fbbf24; font-size:0.95rem;">🏆 MBox Geneli Top 10 Listesi</strong>
-                <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">Tüm mekanlarda şarkıları en çok beğenilen üyeler</div>
+                <strong style="color:#fbbf24; font-size:0.92rem;">🏆 MBox Geneli Top 10 Listesi</strong>
+                <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Tüm mekanlarda şarkıları en çok beğenilen üyeler</div>
             </div>
             <span style="color:#fbbf24; font-weight:800; font-size:1.1rem;">›</span>
         </div>
@@ -767,7 +813,7 @@
 
                 <div class="gps-status-bar">
                     <span id="gps-distance-text">📍 Konum kontrol ediliyor...</span>
-                    <button class="btn-small" style="background:#262c3a; color:var(--text); padding:4px 8px; font-size:0.7rem;" onclick="refreshUserGPS()">Konumu Yenile</button>
+                    <button class="btn-small" style="background:#262c3a; color:var(--text); padding:4px 8px; font-size:0.7rem;" onclick="refreshUserGPS()">Yenile</button>
                 </div>
                 <div class="cloud-badge hidden" id="cloud-sync-status">☁️ Ortak Sıra Bağlantısı Canlı</div>
             </div>
@@ -782,12 +828,12 @@
         <div class="card">
             <div class="section-title">
                 <span>⏳ Ortak Sıradaki İstekler (<span id="queue-count">0</span>)</span>
-                <span id="wait-estimate" style="font-size:0.78rem; color:var(--accent);">Sıra boş</span>
+                <span id="wait-estimate" style="font-size:0.76rem; color:var(--accent);">Sıra boş</span>
             </div>
             <div id="queue-list"></div>
         </div>
 
-        <!-- KAFE YÖNETİCİSİ PANELİ (SADECE YETKİLİLERE ÖZEL SPONTAN SPOTIFY) -->
+        <!-- KAFE YÖNETİCİSİ PANELİ (SADECE YETKİLİLERE GÖRÜNÜR) -->
         <div class="card admin-panel-card hidden" id="cafe-manager-panel">
             <div class="section-title">
                 <span style="color:var(--blue);">🎛️ Kafe Müzik Yönetimi (Yetkili)</span>
@@ -797,12 +843,12 @@
                 <button class="btn-small" style="background:#374151; color:#fff;" onclick="adminSkipTrack()">⏭️ Sıradakine Geç</button>
             </div>
 
-            <!-- SPOTIFY UZAKTAN KUMANDA BÖLÜMÜ (SADECE YETKİLİLERE GÖRÜNÜR) -->
+            <!-- SPOTIFY UZAKTAN KUMANDA BÖLÜMÜ -->
             <div class="spotify-box hidden" id="spotify-admin-box">
-                <div style="font-size:0.82rem; font-weight:700; color:var(--spotify); margin-bottom:6px;">
+                <div style="font-size:0.8rem; font-weight:700; color:var(--spotify); margin-bottom:6px;">
                     🟢 Spotify Ana Yayın Kontrolü (Sabit Liste: 56zXW2MUE2r2pRsk36AMwM)
                 </div>
-                <p id="spotify-conn-status" style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
+                <p id="spotify-conn-status" style="font-size:0.74rem; color:var(--muted); margin-bottom:8px;">
                     Durum: Bağlı değil.
                 </p>
 
@@ -811,7 +857,7 @@
                     <span>⚡ Seçilen şarkıyı <strong>anında çal</strong> (Kapalıysa ortak sıraya ekler)</span>
                 </label>
 
-                <label style="font-size:0.74rem; color:var(--muted); display:block; margin-bottom:4px;">Ses Çıkış Cihazı (Telefon veya PC Spotify Uygulaması):</label>
+                <label style="font-size:0.72rem; color:var(--muted); display:block; margin-bottom:4px;">Ses Çıkış Cihazı (Telefon veya PC Spotify Uygulaması):</label>
                 <select id="spotify-device-select" class="device-select" onchange="onSelectSpotifyDevice()">
                     <option value="">Otomatik (Aktif Spotify Cihazı)</option>
                 </select>
@@ -829,36 +875,35 @@
             </div>
         </div>
 
-        <!-- SÜPER ADMİN PANELİ (AMBLEM VE İSİM GÜNCELLEME DESTEKLİ) -->
+        <!-- SÜPER ADMİN PANELİ -->
         <div class="card super-panel-card hidden" id="super-admin-panel">
             <div class="section-title">
-                <span style="color:var(--accent);">👑 Süper Admin: Kafe & GPS Ayarları</span>
+                <span style="color:var(--accent);">👑 Süper Admin: Mekan & GPS Ayarları</span>
             </div>
 
-            <!-- KAFE ADI VE AMBLEM ÖZEL GÜNCELLEME ALANI -->
             <div style="border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 14px;">
-                <label style="font-size:0.8rem; color:var(--text); font-weight:600;">Kafenin Adını ve Amblemini Değiştir:</label>
+                <label style="font-size:0.8rem; color:var(--text); font-weight:600;">Mekanın Adını ve Amblemini Değiştir:</label>
                 <div class="form-group" style="margin-top: 8px;">
                     <label>Mekan Adı:</label>
-                    <input type="text" id="super-cafe-name-input" placeholder="Kafe Adı Girin">
+                    <input type="text" id="super-cafe-name-input" placeholder="Mekan Adı Girin">
                 </div>
                 <div class="photo-upload-box" style="margin-top: 8px;">
                     <img id="preview-cafe-badge-img" class="photo-preview-img" style="display:none;" src="" alt="">
-                    <label for="cafe-badge-file-input" class="btn-small" style="background:#262c3a; color:var(--text); display:inline-block;">📷 Mekan Amblemi / Logo</label>
+                    <label for="cafe-badge-file-input" class="btn-small" style="background:#262c3a; color:var(--text); display:inline-block;">📷 Mekan Amblemi / Fotoğrafı</label>
                     <input type="file" id="cafe-badge-file-input" accept="image/*" style="display:none;" onchange="handleCafeBadgeUpload(event)">
                 </div>
-                <button class="btn-small" style="background:var(--accent); color:#000; width:100%; margin-top:10px; font-weight:800;" onclick="saveCafeDetailsSuperAdmin()">💾 Mekan Adını & Logo Değişikliğini Kaydet</button>
+                <button class="btn-small" style="background:var(--accent); color:#000; width:100%; font-weight:800;" onclick="saveCafeDetailsSuperAdmin()">💾 Mekan Adını & Amblemi Kaydet</button>
             </div>
 
-            <p style="font-size:0.78rem; color:var(--muted);">Haritaya tıklayarak kafenin merkezini belirle (150m çember aktif olur):</p>
+            <p style="font-size:0.76rem; color:var(--muted);">Haritaya tıklayarak mekanın merkezini belirle (150m çember aktif olur):</p>
             <div id="cafe-map"></div>
             <div class="admin-btn-row" style="margin-bottom:14px;">
                 <button class="btn-small" style="background:var(--accent); color:#000;" onclick="setCafeCoordsFromMyGPS()">📍 Mevcut GPS Konumumu Ata</button>
-                <span id="assigned-coords-label" style="font-size:0.75rem; color:var(--muted); align-self:center;"></span>
+                <span id="assigned-coords-label" style="font-size:0.74rem; color:var(--muted); align-self:center;"></span>
             </div>
 
             <div style="border-top:1px solid var(--border); padding-top:12px;">
-                <label style="font-size:0.8rem; color:var(--text); font-weight:600;">Bu Kafeye Yardımcı Admin Ata (E-posta):</label>
+                <label style="font-size:0.78rem; color:var(--text); font-weight:600;">Bu Mekana Yardımcı Admin Ata (E-posta):</label>
                 <div class="input-row">
                     <input type="email" id="subadmin-email-input" placeholder="kafeyoneticisi@mail.com">
                     <button class="btn-small" style="background:var(--blue); color:#000;" onclick="addSubAdmin()">Yetki Ver</button>
@@ -884,11 +929,11 @@
 
                 <!-- TEK FOTOĞRAF YÜKLEME ALANI -->
                 <div class="photo-single-wrapper">
-                    <img id="preview-avatar-img" class="photo-preview-img round" src="" alt="" style="display:none; margin: 0 auto 10px;">
-                    <div id="preview-avatar-placeholder" style="width:72px;height:72px;border-radius:50%;background:#232938;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.6rem;">🧑</div>
+                    <img id="preview-avatar-img" class="photo-preview-img round" src="" alt="" style="display:none;">
+                    <div id="preview-avatar-placeholder" style="width:74px;height:74px;border-radius:50%;background:#232938;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.6rem;">🧑</div>
                     <label for="avatar-file-input" class="btn-small" style="background:#262c3a; color:var(--text); display:inline-block;">📷 Profil Resmi Yükle</label>
-                    <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="handleProfileImageUpload(event, 'avatar')">
-                    <div style="margin-top:6px;"><button type="button" onclick="clearProfilePhoto('avatar')" style="background:none;border:none;color:var(--muted);font-size:0.75rem;cursor:pointer;">Mevcut Resmi Kaldır</button></div>
+                    <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="handleProfileImageUpload(event)">
+                    <div style="margin-top:6px;"><button type="button" onclick="clearProfilePhoto()" style="background:none;border:none;color:var(--muted);font-size:0.74rem;cursor:pointer;">Mevcut Resmi Kaldır</button></div>
                 </div>
 
                 <!-- YAŞ VE CİNSİYET -->
@@ -966,7 +1011,7 @@
             <div class="modal-header">
                 <div>
                     <h3 id="catalog-modal-title">🎶 Şarkı Seç</h3>
-                    <span style="font-size:0.75rem; color:var(--muted);" id="catalog-rule-hint">Test modu: Bekleme süresi kapalı</span>
+                    <span style="font-size:0.75rem; color:var(--muted);" id="catalog-rule-hint">MBox: Bekleme süresi kapalı</span>
                 </div>
                 <button class="close-btn" onclick="closeModals()">✕</button>
             </div>
@@ -988,7 +1033,7 @@
 <script>
     const FIREBASE_DB_URL = "https://mbox-kafe-default-rtdb.firebaseio.com";
     const SUPER_ADMIN_EMAIL = "hsynckm@gmail.com";
-    const COOLDOWN_SECONDS = 0; 
+    const COOLDOWN_SECONDS = 0; // Test modu: 0 (Canlıda 300 yapabilirsiniz)
     const MAX_DISTANCE_METERS = 150;
     const SAMPLE_DURATION = 40;
 
@@ -1060,7 +1105,7 @@
         {
             id: "cafe2",
             name: "Pilot Kafe 2",
-            concept: "Mekanın Canlı Çalma Listesi",
+            concept: "Mekanın Canlı Müzik Akışı",
             spotifyPlaylistId: FIXED_SPOTIFY_PLAYLIST_ID,
             badge: "",
             lat: null,
@@ -1090,7 +1135,12 @@
     // --- DURUM YÖNETİMİ ---
     let cafesConfig = JSON.parse(localStorage.getItem("mbox_cafes_config")) || DEFAULT_CAFES;
     const c2Init = cafesConfig.find(c => c.id === "cafe2");
-    if (c2Init) c2Init.spotifyPlaylistId = FIXED_SPOTIFY_PLAYLIST_ID;
+    if (c2Init) {
+        c2Init.spotifyPlaylistId = FIXED_SPOTIFY_PLAYLIST_ID;
+        if (String(c2Init.concept || "").toLowerCase().includes("spotify")) {
+            c2Init.concept = "Mekanın Canlı Müzik Akışı";
+        }
+    }
 
     let currentUser = JSON.parse(localStorage.getItem("mbox_current_user")) || null;
     let usersDB = JSON.parse(localStorage.getItem("mbox_users_db")) || [];
@@ -1098,8 +1148,7 @@
     let cloudLikes = {};
     let lastLikeActionTime = 0;
     let draftAvatarData = "";
-    let draftExtraPhotoData = ""; // (Kaldırıldı ama değişkeni bozmamak için boş tutuluyor)
-    let draftCafeBadgeData = ""; 
+    let draftCafeBadgeData = "";
     let activeCafeId = null;
     let userCoords = null;
     let isAudioEnabled = false;
@@ -1115,7 +1164,7 @@
         const pool = (c.catalog && c.catalog.length > 0) ? c.catalog : DEFAULT_CAFES[0].catalog;
         const firstTrack = pool[0];
         cafeStates[c.id] = {
-            currentTrack: { ...firstTrack, requestedBy: null, requestedByEmail: null },
+            currentTrack: { ...firstTrack, requestId: null, requestedBy: null, requestedByEmail: null },
             queue: [],
             elapsed: 0
         };
@@ -1126,6 +1175,18 @@
     let mapCircle = null;
     const audioPlayer = document.getElementById("audio-player");
     const statusAlert = document.getElementById("status-alert");
+
+    function createRequestId() {
+        return "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function getDisplayConcept(cafe) {
+        const raw = cafe.concept || "Mekanın Canlı Müzik Akışı";
+        if (!hasCafeManageRight(cafe) && raw.toLowerCase().includes("spotify")) {
+            return "Mekanın Canlı Müzik Akışı";
+        }
+        return raw;
+    }
 
     // --- FIREBASE YARDIMCILARI ---
     function emailToKey(email) {
@@ -1149,15 +1210,6 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(data)
             });
-            return true;
-        } catch (e) {
-            return false;
-        }
-    }
-
-    async function fbDelete(path) {
-        try {
-            await fetch(`${FIREBASE_DB_URL}/${path}.json`, { method: "DELETE" });
             return true;
         } catch (e) {
             return false;
@@ -1234,6 +1286,21 @@
         });
     }
 
+    async function pullAllCafeConfigsFromCloud() {
+        for (const cafe of cafesConfig) {
+            const cfg = await fbGet(`mbox/${cafe.id}/config`);
+            if (cfg && typeof cfg === "object") {
+                if (cfg.lat !== undefined) cafe.lat = cfg.lat;
+                if (cfg.lng !== undefined) cafe.lng = cfg.lng;
+                if (cfg.name) cafe.name = cfg.name;
+                if (cfg.badge !== undefined) cafe.badge = cfg.badge;
+                if (Array.isArray(cfg.subAdmins)) cafe.subAdmins = cfg.subAdmins;
+            }
+        }
+        saveCafesConfig();
+        if (!activeCafeId) renderHome();
+    }
+
     async function pullCafe2FromCloud() {
         const data = await fbGet("mbox/cafe2");
         if (!data) return;
@@ -1281,7 +1348,7 @@
                     ? "☁️ Ortak Bulut Bağlı • Ana Spotify Yayın Cihazı"
                     : "☁️ Ortak Bulut Sırası Canlı Senkronize";
             } else {
-                badge.classList.add("hidden"); 
+                badge.classList.add("hidden");
             }
         }
 
@@ -1315,15 +1382,14 @@
         });
     }
 
-    async function handleProfileImageUpload(event, slot) {
+    async function handleProfileImageUpload(event) {
         const file = event.target.files[0];
         if (!file) return;
-        const compressed = await compressImageFile(file, 220, 0.75);
-        draftAvatarData = compressed;
+        draftAvatarData = await compressImageFile(file, 220, 0.75);
         updatePhotoPreviewUI();
     }
 
-    function clearProfilePhoto(slot) {
+    function clearProfilePhoto() {
         draftAvatarData = "";
         updatePhotoPreviewUI();
     }
@@ -1341,25 +1407,27 @@
         }
     }
 
-    // AMBLEM GÖRSELİ YÜKLEME (YÖNETİCİ PANELİ İÇİN)
     async function handleCafeBadgeUpload(event) {
         const file = event.target.files[0];
         if (!file) return;
-        const compressed = await compressImageFile(file, 160, 0.70);
+        const compressed = await compressImageFile(file, 220, 0.75);
         draftCafeBadgeData = compressed;
         const img = document.getElementById("preview-cafe-badge-img");
         img.src = compressed;
         img.style.display = "block";
     }
 
-    // --- BEĞENİ (LIKE), PROFİL VE TOP 10 LİSTESİ ---
-    function getTrackLikesObj(trackId) {
-        return cloudLikes[String(trackId)] || {};
+    // --- HER İSTEKTE 0'DAN BAŞLAYAN VE GERİ ALINAMAYAN KALICI BEĞENİ SİSTEMİ ---
+    function getRequestKey(trackObj) {
+        return String(trackObj.requestId || trackObj.id);
     }
 
-    function getLikesArray(trackId) {
-        const obj = getTrackLikesObj(trackId);
-        return Object.values(obj).filter(Boolean);
+    function getTrackLikesObj(trackObj) {
+        return cloudLikes[getRequestKey(trackObj)] || {};
+    }
+
+    function getLikesArray(trackObj) {
+        return Object.values(getTrackLikesObj(trackObj)).filter(Boolean);
     }
 
     async function toggleLikeTrack(targetType, queueIndex = -1) {
@@ -1369,38 +1437,35 @@
             return;
         }
 
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
         const st = cafeStates[activeCafeId];
         const trackObj = targetType === "current" ? st.currentTrack : st.queue[queueIndex];
         if (!trackObj || !trackObj.requestedBy) return;
 
-        lastLikeActionTime = Date.now();
-        const tId = String(trackObj.id);
+        const reqKey = getRequestKey(trackObj);
         const myKey = emailToKey(currentUser.email);
-        if (!cloudLikes[tId]) cloudLikes[tId] = {};
+        if (!cloudLikes[reqKey]) cloudLikes[reqKey] = {};
 
-        const alreadyLiked = Boolean(cloudLikes[tId][myKey]);
-
-        if (alreadyLiked) {
-            delete cloudLikes[tId][myKey];
-        } else {
-            cloudLikes[tId][myKey] = {
-                name: currentUser.name,
-                email: currentUser.email.toLowerCase(),
-                likedAt: Date.now()
-            };
+        // KALICI BEĞENİ: Zaten beğenildiyse geri alınamaz
+        if (cloudLikes[reqKey][myKey]) {
+            showAlert("Bu şarkı isteğini zaten beğendiniz ❤️", "info");
+            return;
         }
+
+        lastLikeActionTime = Date.now();
+        cloudLikes[reqKey][myKey] = {
+            name: currentUser.name,
+            email: currentUser.email.toLowerCase(),
+            likedAt: Date.now()
+        };
         renderActiveCafe();
 
-        if (alreadyLiked) {
-            await fbDelete(`mbox/cafe2/likes/${tId}/${myKey}`);
-            if (trackObj.requestedByEmail) {
-                await syncUserProfileToCloud({ email: trackObj.requestedByEmail, name: trackObj.requestedBy }, 0, -1);
-            }
-        } else {
-            await fbPut(`mbox/cafe2/likes/${tId}/${myKey}`, cloudLikes[tId][myKey]);
-            if (trackObj.requestedByEmail) {
-                await syncUserProfileToCloud({ email: trackObj.requestedByEmail, name: trackObj.requestedBy }, 0, 1);
-            }
+        if (cafe && cafe.spotifyPlaylistId) {
+            await fbPut(`mbox/cafe2/likes/${reqKey}/${myKey}`, cloudLikes[reqKey][myKey]);
+        }
+
+        if (trackObj.requestedByEmail) {
+            await syncUserProfileToCloud({ email: trackObj.requestedByEmail, name: trackObj.requestedBy }, 0, 1);
         }
     }
 
@@ -1409,7 +1474,7 @@
         const trackObj = targetType === "current" ? st.currentTrack : st.queue[queueIndex];
         if (!trackObj) return;
 
-        const likers = getLikesArray(trackObj.id);
+        const likers = getLikesArray(trackObj);
         document.getElementById("social-modal-title").textContent = `❤️ "${trackObj.title}" Beğenenler (${likers.length})`;
 
         const body = document.getElementById("social-modal-body");
@@ -1779,7 +1844,7 @@
             .filter(t => t && t.uri && t.uri.startsWith("spotify:track:"))
             .map((t, idx) => {
                 const img = (t.album && t.album.images && t.album.images.length > 0)
-                    ? t.album.images[t.album.images.length - 1].url
+                    ? t.album.images[0].url
                     : null;
                 return {
                     id: String(t.id || `sp_${idx}`),
@@ -1968,6 +2033,7 @@
                     }
 
                     const isSameTrack = String(st.currentTrack.id) === incomingId;
+                    const reqId = isSameTrack ? st.currentTrack.requestId : null;
                     const reqName = isSameTrack ? st.currentTrack.requestedBy : null;
                     const reqEmail = isSameTrack ? st.currentTrack.requestedByEmail : null;
 
@@ -1976,6 +2042,7 @@
 
                     st.currentTrack = {
                         id: incomingId,
+                        requestId: reqId,
                         uri: data.item.uri,
                         title: data.item.name,
                         artist: (data.item.artists || []).map(a => a.name).join(", "),
@@ -2105,24 +2172,23 @@
         container.innerHTML = cafesConfig.map(cafe => {
             const st = cafeStates[cafe.id];
             const gpsInfo = (cafe.lat !== null)
-                ? `📍 GPS Konumu Tanımlı (150m Sınırı Aktif)`
+                ? `📍 Konum Doğrulamalı (150m)`
                 : `📍 Konum Henüz Atanmadı`;
-            
-            // NORMAL KULLANICILARA "SPOTIFY" İBARELERİNİ TAMAMEN GİZLİYORUZ
+
             const canSeeTech = hasCafeManageRight(cafe);
             const spBadge = (cafe.spotifyPlaylistId && canSeeTech) ? `<span class="spotify-tag">Spotify Canlı</span>` : "";
-            
-            const badgeImgHtml = cafe.badge 
+
+            const badgeImgHtml = cafe.badge
                 ? `<img class="cafe-badge-img" src="${cafe.badge}" alt="${cafe.name}">`
-                : `<div class="cafe-badge-img" style="display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:1.2rem;font-weight:bold;">☕</div>`;
+                : `<div class="cafe-badge-img" style="display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:2rem;font-weight:bold;">☕</div>`;
 
             return `
                 <div class="cafe-card" onclick="enterCafe('${cafe.id}')">
                     ${badgeImgHtml}
                     <div class="cafe-card-info">
                         <h3>${cafe.name} ${spBadge}</h3>
-                        <div class="cafe-concept">${cafe.concept}</div>
-                        <div class="cafe-now-mini">🎵 Çalan: ${st.currentTrack.title}</div>
+                        <div class="cafe-concept">${getDisplayConcept(cafe)}</div>
+                        <div class="cafe-now-mini">🎵 ${st.currentTrack.title}</div>
                         <div class="cafe-gps-tag">${gpsInfo}</div>
                     </div>
                     <div class="cafe-arrow">›</div>
@@ -2141,10 +2207,9 @@
         document.getElementById("back-home-btn").classList.remove("hidden");
 
         document.getElementById("header-title").textContent = cafe.name;
-        document.getElementById("header-subtitle").textContent = cafe.concept;
+        document.getElementById("header-subtitle").textContent = getDisplayConcept(cafe);
         document.getElementById("jukebox-cafe-banner").textContent = `★ ${cafe.name.toUpperCase()} JUKEBOX ★`;
 
-        // Spotify modunu yalnızca yöneticilere renkli gösteriyoruz
         const arch = document.getElementById("jukebox-arch");
         const isManager = hasCafeManageRight(cafe);
         arch.classList.toggle("spotify-mode-authorized", Boolean(cafe.spotifyPlaylistId && isManager));
@@ -2195,7 +2260,7 @@
             const others = cafe.catalog.filter(s => String(s.id) !== String(st.currentTrack.id));
             const pool = others.length > 0 ? others : cafe.catalog;
             const rnd = pool[Math.floor(Math.random() * pool.length)];
-            nextTrack = { ...rnd, requestedBy: null, requestedByEmail: null };
+            nextTrack = { ...rnd, requestId: null, requestedBy: null, requestedByEmail: null };
         }
 
         if (withAnimation && activeCafeId === cafeId) {
@@ -2222,7 +2287,7 @@
         }
     }
 
-    // --- ŞARKI SEÇİMİ ---
+    // --- ŞARKI SEÇİMİ (HER İSTEK BENZERSİZ requestId İLE 0 BEĞENİDEN BAŞLAR) ---
     async function selectSong(songId) {
         const cafe = cafesConfig.find(c => c.id === activeCafeId);
         const st = cafeStates[activeCafeId];
@@ -2257,6 +2322,7 @@
 
         const queuePayload = {
             ...song,
+            requestId: createRequestId(),
             requestedBy: currentUser.name,
             requestedByEmail: currentUser.email.toLowerCase(),
             addedAt: Date.now()
@@ -2284,7 +2350,7 @@
                 localStorage.setItem(`mbox_last_pick_${currentUser.email}`, Date.now().toString());
             }
 
-            showAlert(`🟢 "${song.title}" ortak sıraya başarıyla eklendi!`, "info");
+            showAlert(`🟢 "${song.title}" ortak sıraya eklendi!`, "info");
             renderActiveCafe();
             return;
         }
@@ -2389,7 +2455,6 @@
         }
         panel.classList.remove("hidden");
 
-        // Canlı Amblem ve Başlık Değerini Süper Admin Alanına İşleyelim
         document.getElementById("super-cafe-name-input").value = cafe.name || "";
         const badgePreview = document.getElementById("preview-cafe-badge-img");
         if (cafe.badge) {
@@ -2425,26 +2490,24 @@
         renderSubAdmins(cafe);
     }
 
-    // SÜPER ADMİN: KAFE ADI VE AMBLEM KAYDI
     async function saveCafeDetailsSuperAdmin() {
         if (!isSuperAdmin() || !activeCafeId) return;
         const cafe = cafesConfig.find(c => c.id === activeCafeId);
         const nameVal = document.getElementById("super-cafe-name-input").value.trim();
         if (!nameVal) {
-            showAlert("Kafe adı boş bırakılamaz.", "warn");
+            showAlert("Mekan adı boş bırakılamaz.", "warn");
             return;
         }
         cafe.name = nameVal;
         cafe.badge = draftCafeBadgeData;
-        
+
         saveCafesConfig();
         await pushCafeConfigToCloud(cafe);
-        
-        // Başlıkları hemen yenile
+
         document.getElementById("header-title").textContent = cafe.name;
         document.getElementById("jukebox-cafe-banner").textContent = `★ ${cafe.name.toUpperCase()} JUKEBOX ★`;
-        
-        showAlert("Kafe ismi ve amblemi tüm cihazlar için güncellendi!", "info");
+
+        showAlert("Mekan adı ve amblemi tüm cihazlar için güncellendi!", "info");
         renderActiveCafe();
     }
 
@@ -2508,7 +2571,7 @@
             cafe.subAdmins.push(email);
             saveCafesConfig();
             await pushCafeConfigToCloud(cafe);
-            showAlert(`${email} bu kafe için Yardımcı Admin yapıldı.`, "info");
+            showAlert(`${email} bu mekan için Yardımcı Admin yapıldı.`, "info");
         }
         input.value = "";
         renderSubAdmins(cafe);
@@ -2542,16 +2605,17 @@
 
     // --- BEĞENİ BUTONU HTML OLUŞTURUCU ---
     function buildLikeButtonHtml(trackObj, targetType, queueIndex = -1) {
-        const tLikes = getTrackLikesObj(trackObj.id);
+        const tLikes = getTrackLikesObj(trackObj);
         const count = Object.values(tLikes).filter(Boolean).length;
         const myKey = currentUser ? emailToKey(currentUser.email) : "";
         const iLiked = Boolean(myKey && tLikes[myKey]);
         const heartIcon = iLiked ? "❤️" : "🤍";
+        const btnLabel = iLiked ? "Beğendin" : "Beğen";
 
         return `
             <span class="like-pill-group">
                 <button class="like-heart-btn ${iLiked ? "liked" : ""}" onclick="toggleLikeTrack('${targetType}', ${queueIndex})" title="Şarkıyı ve seçen kişiyi beğen">
-                    ${heartIcon} Beğen
+                    ${heartIcon} ${btnLabel}
                 </button>
                 <button class="like-count-btn" onclick="openLikersModal('${targetType}', ${queueIndex})" title="Kimlerin beğendiğini gör">
                     ${count}
@@ -2615,11 +2679,10 @@
 
             reqBy.innerHTML = `✨ ${nameHtml} seçti ${buildLikeButtonHtml(st.currentTrack, "current", -1)}`;
         } else {
-            // NORMAL KULLANICILAR İÇİN SPOTIFY YERİNE MEKANIN İSMİYLE CANLI ÇALINIYOR GÖSTERİMİ
             if (cafe.spotifyPlaylistId) {
                 badge.textContent = spotifyIsPlaying ? `${cafe.name.toUpperCase()} CANLI ÇALIYOR` : "CANLI YAYIN BEKLEMEDE";
             } else {
-                badge.textContent = "OTOMATİK KAFE AKIŞI";
+                badge.textContent = "OTOMATİK MEKAN AKIŞI";
             }
             badge.style.background = cafe.spotifyPlaylistId ? "rgba(29, 185, 84, 0.2)" : "rgba(245, 158, 11, 0.18)";
             badge.style.color = cafe.spotifyPlaylistId ? "#1db954" : "#f59e0b";
@@ -2708,13 +2771,13 @@
                     <div class="queue-item">
                         <div style="flex:1; min-width:0;">
                             <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">#${i + 1} ${item.title}</strong>
-                            <div style="font-size:0.75rem; color:var(--muted); margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <div style="font-size:0.74rem; color:var(--muted); margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                 <span>İsteyen: ${reqLinkHtml}</span>
                                 ${likeHtml}
                             </div>
                         </div>
                         <div style="display:flex; align-items:center; flex-shrink:0;">
-                            <span style="color:var(--accent); font-weight:600; font-size:0.78rem;">~${w}</span>
+                            <span style="color:var(--accent); font-weight:600; font-size:0.76rem;">~${w}</span>
                             ${playNowBtn}
                             ${removeBtn}
                         </div>
@@ -2767,9 +2830,9 @@
                 <div class="song-item">
                     <div class="song-left">
                         ${coverHtml}
-                        <div>
-                            <div style="font-weight:600; font-size:0.94rem;">${song.title}</div>
-                            <div style="font-size:0.78rem; color:var(--muted);">${song.artist} • ${durText}</div>
+                        <div style="min-width:0;">
+                            <div style="font-weight:600; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${song.title}</div>
+                            <div style="font-size:0.76rem; color:var(--muted);">${song.artist} • ${durText}</div>
                         </div>
                     </div>
                     <button class="song-pick-btn" onclick="selectSong('${String(song.id)}')" ${disabled ? "disabled" : ""}>${label}</button>
@@ -2859,24 +2922,20 @@
         const email = document.getElementById("reg-email").value.trim().toLowerCase();
         const pass = document.getElementById("reg-pass").value;
 
-        // 1. Yasaklı Kelime Filtresi
         const nameCheck = isTextAllowed(name, true);
         if (!nameCheck.ok) {
             showAlert(nameCheck.msg, "warn");
             return;
         }
 
-        // 2. Buluttan güncel profilleri çekip çakışma kontrolü yap
         await pullProfilesFromCloud();
 
-        // E-posta benzersizlik kontrolü
         const hasEmail = Object.values(cloudProfiles).some(p => p && p.email && p.email.toLowerCase() === email);
         if (hasEmail || usersDB.some(u => u.email === email)) {
             showAlert("Bu e-posta adresiyle zaten kayıtlı bir üye var.", "warn");
             return;
         }
 
-        // Kullanıcı adı benzersizlik kontrolü
         const normNew = normalizeTextForFilter(name);
         const hasUsername = Object.values(cloudProfiles).some(p => p && normalizeTextForFilter(p.name) === normNew);
         if (hasUsername || usersDB.some(u => normalizeTextForFilter(u.name) === normNew)) {
@@ -2937,7 +2996,7 @@
         if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
     }
 
-    // 1 Saniyelik Zamanlayıcı (Süreyi ilerletir, butonları bozmaz)
+    // 1 Saniyelik Zamanlayıcı (Sadece süreyi ilerletir, butonları bozmaz)
     setInterval(() => {
         cafesConfig.forEach(c => {
             const st = cafeStates[c.id];
@@ -2966,6 +3025,7 @@
     updateUserPillUI();
     renderHome();
     pullProfilesFromCloud().then(() => updateUserPillUI());
+    pullAllCafeConfigsFromCloud();
     pullCafe2FromCloud();
     handleSpotifyCallback();
 </script>
