@@ -49,7 +49,7 @@
             gap: 8px;
         }
 
-        .brand-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
         .back-btn {
             background: var(--card);
@@ -63,15 +63,27 @@
             white-space: nowrap;
         }
 
+        /* YENİ LOGO VE AMBLEM STİLİ */
+        .app-logo-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
         .brand h1 {
             font-size: 1.3rem;
             font-weight: 800;
             letter-spacing: 1px;
             color: var(--accent);
             text-shadow: 0 0 12px var(--accent-glow);
+            line-height: 1.1;
         }
 
-        .brand p { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .brand p { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 
         .header-actions {
             display: flex;
@@ -156,6 +168,7 @@
         }
         .top10-banner-card:hover { border-color: var(--accent); }
 
+        /* KAFE KARTI VE AMBLEM STİLİ */
         .cafe-card {
             background: linear-gradient(145deg, #181d28 0%, #12161f 100%);
             border: 1px solid var(--border);
@@ -170,7 +183,19 @@
             gap: 12px;
         }
         .cafe-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .cafe-card-info { flex: 1; min-width: 0; }
         .cafe-card-info h3 { font-size: 1.05rem; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        
+        .cafe-badge-img {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            object-fit: cover;
+            background: #232938;
+            flex-shrink: 0;
+        }
+        
         .cafe-concept { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
         .cafe-now-mini {
             font-size: 0.76rem;
@@ -212,7 +237,7 @@
             overflow: hidden;
         }
 
-        .jukebox-arch.spotify-mode {
+        .jukebox-arch.spotify-mode-authorized {
             border-color: var(--spotify);
             box-shadow: 0 0 18px rgba(29, 185, 84, 0.3), inset 0 0 24px rgba(0,0,0,0.8);
         }
@@ -537,30 +562,15 @@
             gap: 10px;
         }
 
-        .photo-edit-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-        .photo-upload-box {
+        /* TEK FOTOĞRAF YÜKLEME ALANI */
+        .photo-single-wrapper {
             background: var(--bg);
             border: 1px dashed var(--border);
             border-radius: 12px;
-            padding: 10px;
+            padding: 16px;
             text-align: center;
+            margin-bottom: 14px;
         }
-        .photo-preview-img {
-            width: 68px;
-            height: 68px;
-            border-radius: 12px;
-            object-fit: cover;
-            background: #232938;
-            display: block;
-            margin: 0 auto 8px;
-            border: 1px solid var(--border);
-        }
-        .photo-preview-img.round { border-radius: 50%; }
 
         .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
         .auth-tab { flex: 1; padding: 9px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; font-weight: 600; cursor: pointer; }
@@ -667,15 +677,6 @@
             color: var(--muted);
         }
 
-        .profile-extra-photo {
-            margin-top: 12px;
-            width: 100%;
-            max-height: 220px;
-            object-fit: cover;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-        }
-
         .profile-stats-row {
             display: flex;
             justify-content: center;
@@ -699,9 +700,11 @@
     <header>
         <div class="brand-wrap">
             <button class="back-btn hidden" id="back-home-btn" onclick="goHome()">← Kafeler</button>
+            <!-- YENİ MBOX LOGOSU -->
+            <img src="https://lh3.googleusercontent.com/d/1Zp71e067FFr2M_bQ_2V4m6Wj8v1vA36B" class="app-logo-circle" alt="MBox">
             <div class="brand">
                 <h1 id="header-title">MBox</h1>
-                <p id="header-subtitle">Mekanını Seç, Müziğe Katıl</p>
+                <p id="header-subtitle">Daha ne olsun?</p>
             </div>
         </div>
         <div class="header-actions">
@@ -766,7 +769,7 @@
                     <span id="gps-distance-text">📍 Konum kontrol ediliyor...</span>
                     <button class="btn-small" style="background:#262c3a; color:var(--text); padding:4px 8px; font-size:0.7rem;" onclick="refreshUserGPS()">Konumu Yenile</button>
                 </div>
-                <div class="cloud-badge" id="cloud-sync-status">☁️ Ortak Bulut Sırası Bağlı</div>
+                <div class="cloud-badge hidden" id="cloud-sync-status">☁️ Ortak Sıra Bağlantısı Canlı</div>
             </div>
 
             <button class="btn-jukebox-select" id="open-catalog-btn" onclick="openCatalogModal()">
@@ -784,7 +787,7 @@
             <div id="queue-list"></div>
         </div>
 
-        <!-- KAFE YÖNETİCİSİ PANELİ -->
+        <!-- KAFE YÖNETİCİSİ PANELİ (SADECE YETKİLİLERE ÖZEL SPONTAN SPOTIFY) -->
         <div class="card admin-panel-card hidden" id="cafe-manager-panel">
             <div class="section-title">
                 <span style="color:var(--blue);">🎛️ Kafe Müzik Yönetimi (Yetkili)</span>
@@ -794,7 +797,7 @@
                 <button class="btn-small" style="background:#374151; color:#fff;" onclick="adminSkipTrack()">⏭️ Sıradakine Geç</button>
             </div>
 
-            <!-- SPOTIFY UZAKTAN KUMANDA BÖLÜMÜ -->
+            <!-- SPOTIFY UZAKTAN KUMANDA BÖLÜMÜ (SADECE YETKİLİLERE GÖRÜNÜR) -->
             <div class="spotify-box hidden" id="spotify-admin-box">
                 <div style="font-size:0.82rem; font-weight:700; color:var(--spotify); margin-bottom:6px;">
                     🟢 Spotify Ana Yayın Kontrolü (Sabit Liste: 56zXW2MUE2r2pRsk36AMwM)
@@ -826,11 +829,27 @@
             </div>
         </div>
 
-        <!-- SÜPER ADMİN PANELİ -->
+        <!-- SÜPER ADMİN PANELİ (AMBLEM VE İSİM GÜNCELLEME DESTEKLİ) -->
         <div class="card super-panel-card hidden" id="super-admin-panel">
             <div class="section-title">
-                <span style="color:var(--accent);">👑 Süper Admin: GPS & Yardımcı Admin</span>
+                <span style="color:var(--accent);">👑 Süper Admin: Kafe & GPS Ayarları</span>
             </div>
+
+            <!-- KAFE ADI VE AMBLEM ÖZEL GÜNCELLEME ALANI -->
+            <div style="border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 14px;">
+                <label style="font-size:0.8rem; color:var(--text); font-weight:600;">Kafenin Adını ve Amblemini Değiştir:</label>
+                <div class="form-group" style="margin-top: 8px;">
+                    <label>Mekan Adı:</label>
+                    <input type="text" id="super-cafe-name-input" placeholder="Kafe Adı Girin">
+                </div>
+                <div class="photo-upload-box" style="margin-top: 8px;">
+                    <img id="preview-cafe-badge-img" class="photo-preview-img" style="display:none;" src="" alt="">
+                    <label for="cafe-badge-file-input" class="btn-small" style="background:#262c3a; color:var(--text); display:inline-block;">📷 Mekan Amblemi / Logo</label>
+                    <input type="file" id="cafe-badge-file-input" accept="image/*" style="display:none;" onchange="handleCafeBadgeUpload(event)">
+                </div>
+                <button class="btn-small" style="background:var(--accent); color:#000; width:100%; margin-top:10px; font-weight:800;" onclick="saveCafeDetailsSuperAdmin()">💾 Mekan Adını & Logo Değişikliğini Kaydet</button>
+            </div>
+
             <p style="font-size:0.78rem; color:var(--muted);">Haritaya tıklayarak kafenin merkezini belirle (150m çember aktif olur):</p>
             <div id="cafe-map"></div>
             <div class="admin-btn-row" style="margin-bottom:14px;">
@@ -863,23 +882,13 @@
                 <p style="font-size:0.76rem; color:var(--blue); margin-bottom:10px;" id="profile-role-display"></p>
                 <p style="font-size:0.82rem; color:var(--pink); font-weight:700; margin-bottom:12px;" id="my-total-likes-badge">❤️ Uygulama Geneli Toplam Beğeni: 0</p>
 
-                <!-- İKİ FOTOĞRAF YÜKLEME ALANI (Profil Resmi + İsteğe Bağlı 2. Fotoğraf) -->
-                <div class="photo-edit-grid">
-                    <div class="photo-upload-box">
-                        <img id="preview-avatar-img" class="photo-preview-img round" src="" alt="" style="display:none;">
-                        <div id="preview-avatar-placeholder" style="width:68px;height:68px;border-radius:50%;background:#232938;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:1.4rem;">🧑</div>
-                        <label for="avatar-file-input" class="btn-small" style="background:#262c3a; color:var(--text); display:inline-block;">📷 Profil Resmi</label>
-                        <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="handleProfileImageUpload(event, 'avatar')">
-                        <div style="margin-top:4px;"><button type="button" onclick="clearProfilePhoto('avatar')" style="background:none;border:none;color:var(--muted);font-size:0.7rem;cursor:pointer;">Kaldır</button></div>
-                    </div>
-
-                    <div class="photo-upload-box">
-                        <img id="preview-extra-img" class="photo-preview-img" src="" alt="" style="display:none;">
-                        <div id="preview-extra-placeholder" style="width:68px;height:68px;border-radius:12px;background:#232938;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:1.4rem;">🖼️</div>
-                        <label for="extra-file-input" class="btn-small" style="background:#262c3a; color:var(--text); display:inline-block;">➕ 2. Fotoğraf</label>
-                        <input type="file" id="extra-file-input" accept="image/*" style="display:none;" onchange="handleProfileImageUpload(event, 'extra')">
-                        <div style="margin-top:4px;"><button type="button" onclick="clearProfilePhoto('extra')" style="background:none;border:none;color:var(--muted);font-size:0.7rem;cursor:pointer;">Kaldır</button></div>
-                    </div>
+                <!-- TEK FOTOĞRAF YÜKLEME ALANI -->
+                <div class="photo-single-wrapper">
+                    <img id="preview-avatar-img" class="photo-preview-img round" src="" alt="" style="display:none; margin: 0 auto 10px;">
+                    <div id="preview-avatar-placeholder" style="width:72px;height:72px;border-radius:50%;background:#232938;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.6rem;">🧑</div>
+                    <label for="avatar-file-input" class="btn-small" style="background:#262c3a; color:var(--text); display:inline-block;">📷 Profil Resmi Yükle</label>
+                    <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="handleProfileImageUpload(event, 'avatar')">
+                    <div style="margin-top:6px;"><button type="button" onclick="clearProfilePhoto('avatar')" style="background:none;border:none;color:var(--muted);font-size:0.75rem;cursor:pointer;">Mevcut Resmi Kaldır</button></div>
                 </div>
 
                 <!-- YAŞ VE CİNSİYET -->
@@ -905,7 +914,7 @@
 
                 <label class="toggle-row" style="text-align:left; margin-bottom:14px;">
                     <input type="checkbox" id="my-profile-public-toggle" checked>
-                    <span>👁️ Profilimi ve fotoğraflarımı diğer kullanıcılara göster</span>
+                    <span>👁️ Profilimi diğer kullanıcılara göster</span>
                 </label>
 
                 <div class="admin-btn-row" style="justify-content:center;">
@@ -922,11 +931,11 @@
 
                 <form id="register-form">
                     <div class="form-group">
-                        <label>Adın / Görünecek İsim</label>
+                        <label>Adın / Görünecek Benzersiz İsim</label>
                         <input type="text" id="reg-name" placeholder="Örn: Hüseyin" required>
                     </div>
                     <div class="form-group">
-                        <label>E-posta Adresin</label>
+                        <label>E-posta Adresin (Benzersiz olmalıdır)</label>
                         <input type="email" id="reg-email" placeholder="ornek@mail.com" required>
                     </div>
                     <div class="form-group">
@@ -979,7 +988,7 @@
 <script>
     const FIREBASE_DB_URL = "https://mbox-kafe-default-rtdb.firebaseio.com";
     const SUPER_ADMIN_EMAIL = "hsynckm@gmail.com";
-    const COOLDOWN_SECONDS = 0; // Test modu: 0 (Canlıya alırken 300 yapabilirsiniz)
+    const COOLDOWN_SECONDS = 0; 
     const MAX_DISTANCE_METERS = 150;
     const SAMPLE_DURATION = 40;
 
@@ -1025,8 +1034,8 @@
             return {
                 ok: false,
                 msg: isUsername
-                    ? "Kullanıcı adında küfür, hakaret veya siyasi ifadeler kullanılamaz."
-                    : "Açıklamada küfür, hakaret veya siyasi ifadeler kullanılamaz."
+                    ? "Kullanıcı adında uygunsuz, küfür veya siyasi ifadeler kullanılamaz."
+                    : "Açıklamada uygunsuz, küfür veya siyasi ifadeler kullanılamaz."
             };
         }
         return { ok: true };
@@ -1037,6 +1046,7 @@
             id: "cafe1",
             name: "Pilot Kafe 1",
             concept: "Lo-Fi & Chill Beats",
+            badge: "",
             lat: null,
             lng: null,
             subAdmins: [],
@@ -1050,19 +1060,21 @@
         {
             id: "cafe2",
             name: "Pilot Kafe 2",
-            concept: "Spotify Canlı Çalma Listesi",
+            concept: "Mekanın Canlı Çalma Listesi",
             spotifyPlaylistId: FIXED_SPOTIFY_PLAYLIST_ID,
+            badge: "",
             lat: null,
             lng: null,
             subAdmins: [],
             catalog: [
-                { id: "201", title: "Liste Yükleniyor...", artist: "Yönetici 'Listeyi Buluta Yükle'ye basmalı", color: "#1db954", src: "" }
+                { id: "201", title: "Liste Yükleniyor...", artist: "Kafe yetkilisi listeyi buluta işlemeli", color: "#1db954", src: "" }
             ]
         },
         {
             id: "cafe3",
             name: "Pilot Kafe 3",
             concept: "Smooth Jazz & Lounge",
+            badge: "",
             lat: null,
             lng: null,
             subAdmins: [],
@@ -1086,7 +1098,8 @@
     let cloudLikes = {};
     let lastLikeActionTime = 0;
     let draftAvatarData = "";
-    let draftExtraPhotoData = "";
+    let draftExtraPhotoData = ""; // (Kaldırıldı ama değişkeni bozmamak için boş tutuluyor)
+    let draftCafeBadgeData = ""; 
     let activeCafeId = null;
     let userCoords = null;
     let isAudioEnabled = false;
@@ -1168,7 +1181,6 @@
             age: userObj.age !== undefined ? userObj.age : (existing.age || ""),
             gender: userObj.gender !== undefined ? userObj.gender : (existing.gender || ""),
             avatar: userObj.avatar !== undefined ? userObj.avatar : (existing.avatar || ""),
-            extraPhoto: userObj.extraPhoto !== undefined ? userObj.extraPhoto : (existing.extraPhoto || ""),
             isPublic: userObj.isPublic !== undefined ? userObj.isPublic : (existing.isPublic !== false),
             picksCount: Math.max(0, (existing.picksCount || 0) + incPicks),
             likesReceived: Math.max(0, (existing.likesReceived || 0) + incLikesReceived),
@@ -1186,7 +1198,6 @@
                 const myProf = cloudProfiles[emailToKey(currentUser.email)];
                 if (myProf) {
                     currentUser.avatar = myProf.avatar || currentUser.avatar || "";
-                    currentUser.extraPhoto = myProf.extraPhoto || currentUser.extraPhoto || "";
                     currentUser.age = myProf.age || currentUser.age || "";
                     currentUser.gender = myProf.gender || currentUser.gender || "";
                     currentUser.bio = myProf.bio || currentUser.bio || "";
@@ -1217,6 +1228,8 @@
         await fbPut(`mbox/${cafe.id}/config`, {
             lat: cafe.lat,
             lng: cafe.lng,
+            name: cafe.name,
+            badge: cafe.badge || "",
             subAdmins: cafe.subAdmins || []
         });
     }
@@ -1240,6 +1253,8 @@
         if (data.config) {
             cafe2.lat = data.config.lat !== undefined ? data.config.lat : cafe2.lat;
             cafe2.lng = data.config.lng !== undefined ? data.config.lng : cafe2.lng;
+            cafe2.name = data.config.name !== undefined ? data.config.name : cafe2.name;
+            cafe2.badge = data.config.badge !== undefined ? data.config.badge : cafe2.badge;
             cafe2.subAdmins = Array.isArray(data.config.subAdmins) ? data.config.subAdmins : [];
         }
 
@@ -1260,9 +1275,14 @@
 
         const badge = document.getElementById("cloud-sync-status");
         if (badge) {
-            badge.textContent = isSpotifyHostDevice()
-                ? "☁️ Ortak Bulut Bağlı • Ana Spotify Yayın Cihazı"
-                : "☁️ Ortak Bulut Sırası Canlı Senkronize";
+            if (hasCafeManageRight(cafe2)) {
+                badge.classList.remove("hidden");
+                badge.textContent = isSpotifyHostDevice()
+                    ? "☁️ Ortak Bulut Bağlı • Ana Spotify Yayın Cihazı"
+                    : "☁️ Ortak Bulut Sırası Canlı Senkronize";
+            } else {
+                badge.classList.add("hidden"); 
+            }
         }
 
         renderActiveCafe();
@@ -1298,15 +1318,13 @@
     async function handleProfileImageUpload(event, slot) {
         const file = event.target.files[0];
         if (!file) return;
-        const compressed = await compressImageFile(file, slot === "avatar" ? 220 : 380, 0.75);
-        if (slot === "avatar") draftAvatarData = compressed;
-        else draftExtraPhotoData = compressed;
+        const compressed = await compressImageFile(file, 220, 0.75);
+        draftAvatarData = compressed;
         updatePhotoPreviewUI();
     }
 
     function clearProfilePhoto(slot) {
-        if (slot === "avatar") draftAvatarData = "";
-        else draftExtraPhotoData = "";
+        draftAvatarData = "";
         updatePhotoPreviewUI();
     }
 
@@ -1321,17 +1339,17 @@
             avImg.style.display = "none";
             avPh.style.display = "flex";
         }
+    }
 
-        const exImg = document.getElementById("preview-extra-img");
-        const exPh = document.getElementById("preview-extra-placeholder");
-        if (draftExtraPhotoData) {
-            exImg.src = draftExtraPhotoData;
-            exImg.style.display = "block";
-            exPh.style.display = "none";
-        } else {
-            exImg.style.display = "none";
-            exPh.style.display = "flex";
-        }
+    // AMBLEM GÖRSELİ YÜKLEME (YÖNETİCİ PANELİ İÇİN)
+    async function handleCafeBadgeUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const compressed = await compressImageFile(file, 160, 0.70);
+        draftCafeBadgeData = compressed;
+        const img = document.getElementById("preview-cafe-badge-img");
+        img.src = compressed;
+        img.style.display = "block";
     }
 
     // --- BEĞENİ (LIKE), PROFİL VE TOP 10 LİSTESİ ---
@@ -1476,7 +1494,6 @@
             age: "",
             gender: "",
             avatar: "",
-            extraPhoto: "",
             isPublic: true,
             picksCount: 0,
             likesReceived: 0
@@ -1509,17 +1526,12 @@
             if (prof.age) metaPills.push(`<span class="meta-pill">🎂 ${prof.age} yaş</span>`);
             if (prof.gender) metaPills.push(`<span class="meta-pill">🧑 ${prof.gender}</span>`);
 
-            const extraPhotoHtml = prof.extraPhoto
-                ? `<img src="${prof.extraPhoto}" class="profile-extra-photo" alt="Üye fotoğrafı">`
-                : "";
-
             body.innerHTML = `
                 <div class="profile-card-box">
                     <div class="profile-avatar">${avatarContent}</div>
                     <h3 style="font-size:1.15rem; color:#fff;">${prof.name}</h3>
                     ${metaPills.length > 0 ? `<div class="profile-meta-pills">${metaPills.join("")}</div>` : ""}
                     <p style="font-size:0.84rem; color:var(--blue); margin-top:8px;">${bioText}</p>
-                    ${extraPhotoHtml}
                     <div class="profile-stats-row">
                         <div class="stat-box">
                             <strong>${prof.picksCount || 0}</strong>
@@ -1557,7 +1569,6 @@
         currentUser.age = ageVal;
         currentUser.gender = genderVal;
         currentUser.avatar = draftAvatarData;
-        currentUser.extraPhoto = draftExtraPhotoData;
         currentUser.isPublic = pubVal;
 
         try {
@@ -1566,7 +1577,7 @@
 
         await syncUserProfileToCloud(currentUser, 0, 0);
         updateUserPillUI();
-        showAlert("Profilin ve fotoğrafların kaydedildi!", "info");
+        showAlert("Profilin ve resmin başarıyla kaydedildi!", "info");
         closeModals();
     }
 
@@ -2096,9 +2107,18 @@
             const gpsInfo = (cafe.lat !== null)
                 ? `📍 GPS Konumu Tanımlı (150m Sınırı Aktif)`
                 : `📍 Konum Henüz Atanmadı`;
-            const spBadge = cafe.spotifyPlaylistId ? `<span class="spotify-tag">Spotify Canlı</span>` : "";
+            
+            // NORMAL KULLANICILARA "SPOTIFY" İBARELERİNİ TAMAMEN GİZLİYORUZ
+            const canSeeTech = hasCafeManageRight(cafe);
+            const spBadge = (cafe.spotifyPlaylistId && canSeeTech) ? `<span class="spotify-tag">Spotify Canlı</span>` : "";
+            
+            const badgeImgHtml = cafe.badge 
+                ? `<img class="cafe-badge-img" src="${cafe.badge}" alt="${cafe.name}">`
+                : `<div class="cafe-badge-img" style="display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:1.2rem;font-weight:bold;">☕</div>`;
+
             return `
                 <div class="cafe-card" onclick="enterCafe('${cafe.id}')">
+                    ${badgeImgHtml}
                     <div class="cafe-card-info">
                         <h3>${cafe.name} ${spBadge}</h3>
                         <div class="cafe-concept">${cafe.concept}</div>
@@ -2124,8 +2144,10 @@
         document.getElementById("header-subtitle").textContent = cafe.concept;
         document.getElementById("jukebox-cafe-banner").textContent = `★ ${cafe.name.toUpperCase()} JUKEBOX ★`;
 
+        // Spotify modunu yalnızca yöneticilere renkli gösteriyoruz
         const arch = document.getElementById("jukebox-arch");
-        arch.classList.toggle("spotify-mode", Boolean(cafe.spotifyPlaylistId));
+        const isManager = hasCafeManageRight(cafe);
+        arch.classList.toggle("spotify-mode-authorized", Boolean(cafe.spotifyPlaylistId && isManager));
 
         if (!cafe.spotifyPlaylistId && st.currentTrack.src) {
             audioPlayer.src = st.currentTrack.src;
@@ -2156,7 +2178,7 @@
         document.getElementById("cafe-view").classList.add("hidden");
         document.getElementById("back-home-btn").classList.add("hidden");
         document.getElementById("header-title").textContent = "MBox";
-        document.getElementById("header-subtitle").textContent = "Mekanını Seç, Müziğe Katıl";
+        document.getElementById("header-subtitle").textContent = "Daha ne olsun?";
         renderHome();
     }
 
@@ -2262,7 +2284,7 @@
                 localStorage.setItem(`mbox_last_pick_${currentUser.email}`, Date.now().toString());
             }
 
-            showAlert(`☁️ "${song.title}" ortak sıraya eklendi!`, "info");
+            showAlert(`🟢 "${song.title}" ortak sıraya başarıyla eklendi!`, "info");
             renderActiveCafe();
             return;
         }
@@ -2358,7 +2380,7 @@
         }
     }
 
-    // --- SÜPER ADMİN HARİTA & YARDIMCI ADMİN ---
+    // --- SÜPER ADMİN HARİTA & MEKAN AYARLARI ---
     function setupSuperAdminMap(cafe) {
         const panel = document.getElementById("super-admin-panel");
         if (!isSuperAdmin()) {
@@ -2366,6 +2388,18 @@
             return;
         }
         panel.classList.remove("hidden");
+
+        // Canlı Amblem ve Başlık Değerini Süper Admin Alanına İşleyelim
+        document.getElementById("super-cafe-name-input").value = cafe.name || "";
+        const badgePreview = document.getElementById("preview-cafe-badge-img");
+        if (cafe.badge) {
+            badgePreview.src = cafe.badge;
+            badgePreview.style.display = "block";
+            draftCafeBadgeData = cafe.badge;
+        } else {
+            badgePreview.style.display = "none";
+            draftCafeBadgeData = "";
+        }
 
         const startLat = cafe.lat !== null ? cafe.lat : 40.7654;
         const startLng = cafe.lng !== null ? cafe.lng : 29.9408;
@@ -2389,6 +2423,29 @@
         }, 150);
 
         renderSubAdmins(cafe);
+    }
+
+    // SÜPER ADMİN: KAFE ADI VE AMBLEM KAYDI
+    async function saveCafeDetailsSuperAdmin() {
+        if (!isSuperAdmin() || !activeCafeId) return;
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        const nameVal = document.getElementById("super-cafe-name-input").value.trim();
+        if (!nameVal) {
+            showAlert("Kafe adı boş bırakılamaz.", "warn");
+            return;
+        }
+        cafe.name = nameVal;
+        cafe.badge = draftCafeBadgeData;
+        
+        saveCafesConfig();
+        await pushCafeConfigToCloud(cafe);
+        
+        // Başlıkları hemen yenile
+        document.getElementById("header-title").textContent = cafe.name;
+        document.getElementById("jukebox-cafe-banner").textContent = `★ ${cafe.name.toUpperCase()} JUKEBOX ★`;
+        
+        showAlert("Kafe ismi ve amblemi tüm cihazlar için güncellendi!", "info");
+        renderActiveCafe();
     }
 
     function updateMapMarkerAndCircle(cafe) {
@@ -2558,9 +2615,12 @@
 
             reqBy.innerHTML = `✨ ${nameHtml} seçti ${buildLikeButtonHtml(st.currentTrack, "current", -1)}`;
         } else {
-            badge.textContent = cafe.spotifyPlaylistId
-                ? (spotifyIsPlaying ? "SPOTIFY CANLI ÇALIYOR" : "SPOTIFY BEKLEMEDE")
-                : "OTOMATİK KAFE AKIŞI (RANDOM)";
+            // NORMAL KULLANICILAR İÇİN SPOTIFY YERİNE MEKANIN İSMİYLE CANLI ÇALINIYOR GÖSTERİMİ
+            if (cafe.spotifyPlaylistId) {
+                badge.textContent = spotifyIsPlaying ? `${cafe.name.toUpperCase()} CANLI ÇALIYOR` : "CANLI YAYIN BEKLEMEDE";
+            } else {
+                badge.textContent = "OTOMATİK KAFE AKIŞI";
+            }
             badge.style.background = cafe.spotifyPlaylistId ? "rgba(29, 185, 84, 0.2)" : "rgba(245, 158, 11, 0.18)";
             badge.style.color = cafe.spotifyPlaylistId ? "#1db954" : "#f59e0b";
             reqBy.innerHTML = "";
@@ -2623,7 +2683,7 @@
         const safeElapsed = Math.min(st.elapsed, dur);
 
         if (st.queue.length === 0) {
-            queueListEl.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">Ortak sırada müşteri isteği yok.</p>`;
+            queueListEl.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">Ortak sırada istek yok.</p>`;
             document.getElementById("wait-estimate").textContent = "Sıra boş";
         } else {
             let acc = Math.max(0, dur - safeElapsed);
@@ -2686,13 +2746,13 @@
         const st = cafeStates[activeCafeId];
         document.getElementById("catalog-modal-title").textContent = `🎶 ${cafe.name} Listesi`;
         document.getElementById("catalog-rule-hint").textContent = COOLDOWN_SECONDS === 0
-            ? "Test modu: Bekleme süresi kapalı"
+            ? "MBox: Bekleme süresi kapalı"
             : (hasCafeManageRight(cafe) ? "Yetkili hesap: Süre sınırı yok" : "Üyeler 5 dakikada 1 şarkı seçebilir");
 
         document.getElementById("catalog-list").innerHTML = cafe.catalog.map(song => {
             const isPlaying = String(st.currentTrack.id) === String(song.id);
             const isQueued = st.queue.some(q => String(q.id) === String(song.id));
-            let label = (cafe.spotifyPlaylistId && spotifyInstantPlay && isSpotifyHostDevice()) ? "Çal" : "Seç";
+            let label = "Seç";
             let disabled = false;
             if (isPlaying) { label = "Çalıyor"; disabled = true; }
             else if (isQueued) { label = "Sırada"; disabled = true; }
@@ -2740,11 +2800,10 @@
             document.getElementById("my-profile-public-toggle").checked = (prof.isPublic !== undefined ? prof.isPublic : currentUser.isPublic) !== false;
 
             draftAvatarData = prof.avatar || currentUser.avatar || "";
-            draftExtraPhotoData = prof.extraPhoto || currentUser.extraPhoto || "";
             updatePhotoPreviewUI();
 
             let roleDesc = "Standart Üye";
-            if (isSuperAdmin()) roleDesc = "👑 Süper Admin (Tam Yetkili)";
+            if (isSuperAdmin()) roleDesc = "👑 Süper Admin";
             else if (cafesConfig.some(c => isSubAdminForCafe(c))) roleDesc = "🎛️ Kafe Yardımcı Admini";
             document.getElementById("profile-role-display").textContent = roleDesc;
         } else {
@@ -2800,26 +2859,39 @@
         const email = document.getElementById("reg-email").value.trim().toLowerCase();
         const pass = document.getElementById("reg-pass").value;
 
+        // 1. Yasaklı Kelime Filtresi
         const nameCheck = isTextAllowed(name, true);
         if (!nameCheck.ok) {
             showAlert(nameCheck.msg, "warn");
             return;
         }
 
-        if (usersDB.some(u => u.email === email)) {
-            showAlert("Bu e-posta zaten kayıtlı, giriş yapabilirsiniz.", "warn");
-            switchAuthTab("login");
+        // 2. Buluttan güncel profilleri çekip çakışma kontrolü yap
+        await pullProfilesFromCloud();
+
+        // E-posta benzersizlik kontrolü
+        const hasEmail = Object.values(cloudProfiles).some(p => p && p.email && p.email.toLowerCase() === email);
+        if (hasEmail || usersDB.some(u => u.email === email)) {
+            showAlert("Bu e-posta adresiyle zaten kayıtlı bir üye var.", "warn");
             return;
         }
 
-        const newUser = { name, email, pass, bio: "", age: "", gender: "", avatar: "", extraPhoto: "", isPublic: true };
+        // Kullanıcı adı benzersizlik kontrolü
+        const normNew = normalizeTextForFilter(name);
+        const hasUsername = Object.values(cloudProfiles).some(p => p && normalizeTextForFilter(p.name) === normNew);
+        if (hasUsername || usersDB.some(u => normalizeTextForFilter(u.name) === normNew)) {
+            showAlert("Bu kullanıcı adı başka bir üye tarafından kullanılıyor.", "warn");
+            return;
+        }
+
+        const newUser = { name, email, pass, bio: "", age: "", gender: "", avatar: "", isPublic: true };
         usersDB.push(newUser);
         localStorage.setItem("mbox_users_db", JSON.stringify(usersDB));
         currentUser = newUser;
         localStorage.setItem("mbox_current_user", JSON.stringify(currentUser));
         await syncUserProfileToCloud(currentUser, 0, 0);
 
-        showAlert(`Hoş geldin ${name}! Sağ üstteki ismine dokunarak profil fotoğrafı ekleyebilirsin.`, "info");
+        showAlert(`Hoş geldin ${name}! Profil resmi yüklemek için ismine dokunabilirsin.`, "info");
         closeModals();
         renderActiveCafe();
         if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
@@ -2865,7 +2937,7 @@
         if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
     }
 
-    // 1 Saniyelik Zamanlayıcı (Sadece süreyi ilerletir, butonları bozmaz)
+    // 1 Saniyelik Zamanlayıcı (Süreyi ilerletir, butonları bozmaz)
     setInterval(() => {
         cafesConfig.forEach(c => {
             const st = cafeStates[c.id];
