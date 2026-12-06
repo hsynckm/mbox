@@ -63,7 +63,6 @@
             white-space: nowrap;
         }
 
-        /* BELİRGİN MBOX LOGOSU */
         .app-logo-circle {
             width: 54px;
             height: 54px;
@@ -156,7 +155,6 @@
         .alert.info { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); display: block; }
         .alert.warn { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); display: block; }
 
-        /* ANA SAYFA HERO + BÜYÜK MBOX AMBLEMİ */
         .home-hero {
             text-align: center;
             padding: 6px 8px 14px;
@@ -187,7 +185,6 @@
         }
         .top10-banner-card:hover { border-color: var(--accent); }
 
-        /* KOMPAKT VE DOLU KAFE KARTLARI + BÜYÜK MEKAN AMBLEMİ */
         .cafe-card {
             background: linear-gradient(145deg, #181d28 0%, #12161f 100%);
             border: 1px solid var(--border);
@@ -248,7 +245,6 @@
         .cafe-gps-tag { font-size: 0.7rem; color: var(--muted); margin-top: 5px; }
         .cafe-arrow { font-size: 1.35rem; color: var(--accent); font-weight: bold; flex-shrink: 0; }
 
-        /* JUKEBOX & BÜYÜTÜLMÜŞ PLAK KAPAĞI */
         .jukebox-cabinet {
             background: linear-gradient(180deg, #232938 0%, #141821 100%);
             border: 2px solid #333c4f;
@@ -310,7 +306,6 @@
         .vinyl-disc.ejecting { transform: translateX(180px) rotate(90deg) scale(0.7); opacity: 0; }
         .vinyl-disc.inserting { transform: translateX(-180px) rotate(-90deg) scale(0.7); opacity: 0; }
 
-        /* BÜYÜTÜLMÜŞ ŞARKI KAPAĞI */
         .vinyl-center {
             width: 96px;
             height: 96px;
@@ -531,6 +526,12 @@
             cursor: pointer;
         }
         .toggle-row input { width: 16px; height: 16px; accent-color: var(--spotify); cursor: pointer; }
+
+        .toggle-row.gps-toggle {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+        .toggle-row.gps-toggle input { accent-color: var(--accent); }
 
         .diag-box {
             font-size: 0.72rem;
@@ -841,6 +842,7 @@
             <div class="admin-btn-row">
                 <button class="btn-small" id="audio-toggle-btn" style="background:var(--success); color:#000;" onclick="toggleCafeAudio()">🔊 Tarayıcı Sesini Başlat</button>
                 <button class="btn-small" style="background:#374151; color:#fff;" onclick="adminSkipTrack()">⏭️ Sıradakine Geç</button>
+                <button class="btn-small" id="wake-lock-btn" style="background:#262c3a; color:var(--accent);" onclick="toggleWakeLock()">☀️ Ekranı Açık Tut: Kapalı</button>
             </div>
 
             <!-- SPOTIFY UZAKTAN KUMANDA BÖLÜMÜ -->
@@ -895,6 +897,12 @@
                 <button class="btn-small" style="background:var(--accent); color:#000; width:100%; font-weight:800;" onclick="saveCafeDetailsSuperAdmin()">💾 Mekan Adını & Amblemi Kaydet</button>
             </div>
 
+            <!-- KONUM KİLİDİ AÇ/KAPA ANAHTARI -->
+            <label class="toggle-row gps-toggle">
+                <input type="checkbox" id="super-gps-enabled-toggle" onchange="toggleCafeGpsLock()">
+                <span>📍 <strong>Konum Kilidi (150m)</strong> Aktif (Kapalıysa uzaktan da seçilebilir)</span>
+            </label>
+
             <p style="font-size:0.76rem; color:var(--muted);">Haritaya tıklayarak mekanın merkezini belirle (150m çember aktif olur):</p>
             <div id="cafe-map"></div>
             <div class="admin-btn-row" style="margin-bottom:14px;">
@@ -927,7 +935,6 @@
                 <p style="font-size:0.76rem; color:var(--blue); margin-bottom:10px;" id="profile-role-display"></p>
                 <p style="font-size:0.82rem; color:var(--pink); font-weight:700; margin-bottom:12px;" id="my-total-likes-badge">❤️ Uygulama Geneli Toplam Beğeni: 0</p>
 
-                <!-- TEK FOTOĞRAF YÜKLEME ALANI -->
                 <div class="photo-single-wrapper">
                     <img id="preview-avatar-img" class="photo-preview-img round" src="" alt="" style="display:none;">
                     <div id="preview-avatar-placeholder" style="width:74px;height:74px;border-radius:50%;background:#232938;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.6rem;">🧑</div>
@@ -936,7 +943,6 @@
                     <div style="margin-top:6px;"><button type="button" onclick="clearProfilePhoto()" style="background:none;border:none;color:var(--muted);font-size:0.74rem;cursor:pointer;">Mevcut Resmi Kaldır</button></div>
                 </div>
 
-                <!-- YAŞ VE CİNSİYET -->
                 <div class="form-grid-2">
                     <div class="form-group">
                         <label>Yaş (İsteğe bağlı)</label>
@@ -1094,6 +1100,7 @@
             badge: "",
             lat: null,
             lng: null,
+            gpsEnabled: true,
             subAdmins: [],
             catalog: [
                 { id: "101", title: "Midnight Espresso", artist: "Chillhop Sessions", color: "#f59e0b", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
@@ -1110,6 +1117,7 @@
             badge: "",
             lat: null,
             lng: null,
+            gpsEnabled: true,
             subAdmins: [],
             catalog: [
                 { id: "201", title: "Liste Yükleniyor...", artist: "Kafe yetkilisi listeyi buluta işlemeli", color: "#1db954", src: "" }
@@ -1122,6 +1130,7 @@
             badge: "",
             lat: null,
             lng: null,
+            gpsEnabled: true,
             subAdmins: [],
             catalog: [
                 { id: "301", title: "Velvet Saxophone", artist: "Smooth Jazz Trio", color: "#8b5cf6", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" },
@@ -1158,6 +1167,8 @@
     let spotifyIsPlaying = false;
     let lastSyncedTrackId = null;
     let isAutoAdvancing = false;
+    let wakeLockSentinel = null;
+    let isWakeLockWanted = false;
 
     const cafeStates = {};
     cafesConfig.forEach(c => {
@@ -1175,6 +1186,62 @@
     let mapCircle = null;
     const audioPlayer = document.getElementById("audio-player");
     const statusAlert = document.getElementById("status-alert");
+
+    // --- EKRANI AÇIK TUT (WAKE LOCK) ---
+    async function toggleWakeLock() {
+        if (!("wakeLock" in navigator)) {
+            showAlert("Bu tarayıcı 'Ekranı Açık Tut' özelliğini desteklemiyor.", "warn");
+            return;
+        }
+        if (isWakeLockWanted) {
+            isWakeLockWanted = false;
+            if (wakeLockSentinel) {
+                try { await wakeLockSentinel.release(); } catch (e) {}
+                wakeLockSentinel = null;
+            }
+            updateWakeLockUI();
+            showAlert("Ekranı açık tutma kapatıldı.", "info");
+        } else {
+            isWakeLockWanted = true;
+            await requestWakeLock();
+        }
+    }
+
+    async function requestWakeLock() {
+        try {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            wakeLockSentinel.addEventListener("release", () => {
+                wakeLockSentinel = null;
+                updateWakeLockUI();
+            });
+            updateWakeLockUI();
+            showAlert("☀️ Ekranı Açık Tut aktif! Tarayıcı açıkken ekran kilitlenmeyecek.", "info");
+        } catch (err) {
+            isWakeLockWanted = false;
+            updateWakeLockUI();
+            showAlert("Ekran kilidi engellenemedi (Düşük pil modunu kapatıp tekrar deneyin).", "warn");
+        }
+    }
+
+    function updateWakeLockUI() {
+        const btn = document.getElementById("wake-lock-btn");
+        if (!btn) return;
+        if (wakeLockSentinel) {
+            btn.textContent = "☀️ Ekran Açık Tutuluyor (Aktif)";
+            btn.style.background = "var(--accent)";
+            btn.style.color = "#000";
+        } else {
+            btn.textContent = "☀️ Ekranı Açık Tut: Kapalı";
+            btn.style.background = "#262c3a";
+            btn.style.color = "var(--accent)";
+        }
+    }
+
+    document.addEventListener("visibilitychange", async () => {
+        if (isWakeLockWanted && document.visibilityState === "visible" && !wakeLockSentinel) {
+            await requestWakeLock();
+        }
+    });
 
     function createRequestId() {
         return "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
@@ -1280,6 +1347,7 @@
         await fbPut(`mbox/${cafe.id}/config`, {
             lat: cafe.lat,
             lng: cafe.lng,
+            gpsEnabled: cafe.gpsEnabled !== false,
             name: cafe.name,
             badge: cafe.badge || "",
             subAdmins: cafe.subAdmins || []
@@ -1292,6 +1360,7 @@
             if (cfg && typeof cfg === "object") {
                 if (cfg.lat !== undefined) cafe.lat = cfg.lat;
                 if (cfg.lng !== undefined) cafe.lng = cfg.lng;
+                if (cfg.gpsEnabled !== undefined) cafe.gpsEnabled = cfg.gpsEnabled !== false;
                 if (cfg.name) cafe.name = cfg.name;
                 if (cfg.badge !== undefined) cafe.badge = cfg.badge;
                 if (Array.isArray(cfg.subAdmins)) cafe.subAdmins = cfg.subAdmins;
@@ -1320,6 +1389,7 @@
         if (data.config) {
             cafe2.lat = data.config.lat !== undefined ? data.config.lat : cafe2.lat;
             cafe2.lng = data.config.lng !== undefined ? data.config.lng : cafe2.lng;
+            if (data.config.gpsEnabled !== undefined) cafe2.gpsEnabled = data.config.gpsEnabled !== false;
             cafe2.name = data.config.name !== undefined ? data.config.name : cafe2.name;
             cafe2.badge = data.config.badge !== undefined ? data.config.badge : cafe2.badge;
             cafe2.subAdmins = Array.isArray(data.config.subAdmins) ? data.config.subAdmins : [];
@@ -1446,7 +1516,6 @@
         const myKey = emailToKey(currentUser.email);
         if (!cloudLikes[reqKey]) cloudLikes[reqKey] = {};
 
-        // KALICI BEĞENİ: Zaten beğenildiyse geri alınamaz
         if (cloudLikes[reqKey][myKey]) {
             showAlert("Bu şarkı isteğini zaten beğendiniz ❤️", "info");
             return;
@@ -2154,6 +2223,9 @@
 
     function checkLocationEligibility(cafe) {
         if (hasCafeManageRight(cafe)) return { ok: true, msg: "Yetkili muafiyeti aktif" };
+        if (cafe.gpsEnabled === false) {
+            return { ok: true, msg: "Konum kilidi kapalı (Açık erişim)" };
+        }
         if (cafe.lat === null || cafe.lng === null) {
             return { ok: true, msg: "Konum kilidi henüz atanmadı (Açık erişim)" };
         }
@@ -2171,9 +2243,12 @@
         const container = document.getElementById("cafe-list-container");
         container.innerHTML = cafesConfig.map(cafe => {
             const st = cafeStates[cafe.id];
-            const gpsInfo = (cafe.lat !== null)
-                ? `📍 Konum Doğrulamalı (150m)`
-                : `📍 Konum Henüz Atanmadı`;
+            let gpsInfo = "📍 Konum Henüz Atanmadı";
+            if (cafe.gpsEnabled === false) {
+                gpsInfo = "🔓 Konum Kilidi Kapalı (Açık Erişim)";
+            } else if (cafe.lat !== null) {
+                gpsInfo = "📍 Konum Doğrulamalı (150m)";
+            }
 
             const canSeeTech = hasCafeManageRight(cafe);
             const spBadge = (cafe.spotifyPlaylistId && canSeeTech) ? `<span class="spotify-tag">Spotify Canlı</span>` : "";
@@ -2235,6 +2310,7 @@
         refreshUserGPS();
         renderActiveCafe();
         setupSuperAdminMap(cafe);
+        updateWakeLockUI();
     }
 
     function goHome() {
@@ -2287,7 +2363,7 @@
         }
     }
 
-    // --- ŞARKI SEÇİMİ (HER İSTEK BENZERSİZ requestId İLE 0 BEĞENİDEN BAŞLAR) ---
+    // --- ŞARKI SEÇİMİ ---
     async function selectSong(songId) {
         const cafe = cafesConfig.find(c => c.id === activeCafeId);
         const st = cafeStates[activeCafeId];
@@ -2446,7 +2522,7 @@
         }
     }
 
-    // --- SÜPER ADMİN HARİTA & MEKAN AYARLARI ---
+    // --- SÜPER ADMİN HARİTA, KONUM KİLİDİ & MEKAN AYARLARI ---
     function setupSuperAdminMap(cafe) {
         const panel = document.getElementById("super-admin-panel");
         if (!isSuperAdmin()) {
@@ -2456,6 +2532,9 @@
         panel.classList.remove("hidden");
 
         document.getElementById("super-cafe-name-input").value = cafe.name || "";
+        const gpsCb = document.getElementById("super-gps-enabled-toggle");
+        if (gpsCb) gpsCb.checked = (cafe.gpsEnabled !== false);
+
         const badgePreview = document.getElementById("preview-cafe-badge-img");
         if (cafe.badge) {
             badgePreview.src = cafe.badge;
@@ -2488,6 +2567,24 @@
         }, 150);
 
         renderSubAdmins(cafe);
+    }
+
+    async function toggleCafeGpsLock() {
+        if (!isSuperAdmin() || !activeCafeId) return;
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        const cb = document.getElementById("super-gps-enabled-toggle");
+        cafe.gpsEnabled = Boolean(cb.checked);
+
+        saveCafesConfig();
+        await pushCafeConfigToCloud(cafe);
+        renderActiveCafe();
+
+        showAlert(
+            cafe.gpsEnabled
+                ? `📍 ${cafe.name} için 150m konum kilidi AÇILDI.`
+                : `🔓 ${cafe.name} için konum kilidi KAPATILDI (Uzaktan erişime açık).`,
+            "info"
+        );
     }
 
     async function saveCafeDetailsSuperAdmin() {
@@ -2996,7 +3093,7 @@
         if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
     }
 
-    // 1 Saniyelik Zamanlayıcı (Sadece süreyi ilerletir, butonları bozmaz)
+    // 1 Saniyelik Zamanlayıcı
     setInterval(() => {
         cafesConfig.forEach(c => {
             const st = cafeStates[c.id];
