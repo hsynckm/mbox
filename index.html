@@ -1043,7 +1043,7 @@
     const SAMPLE_DURATION = 40;
 
     const SPOTIFY_CLIENT_ID = "298e4246a3f44aafa47346697b7aa678";
-    const SPOTIFY_REDIRECT_URI = "https://hsynckm.github.io/mbox/";
+    const SPOTIFY_REDIRECT_URI = "https://mbox-three.vercel.app/";
     const FIXED_SPOTIFY_PLAYLIST_ID = "56zXW2MUE2r2pRsk36AMwM";
     const SPOTIFY_SCOPES = [
         "playlist-read-private",
@@ -1152,7 +1152,6 @@
 
     let fbAuth = JSON.parse(localStorage.getItem("mbox_fb_auth")) || null;
     let currentUser = JSON.parse(localStorage.getItem("mbox_current_user")) || null;
-    // Eski tarayıcı oturumu varsa ama Firebase token yoksa güvenli geçiş için temizle
     if (currentUser && !fbAuth) {
         currentUser = null;
         localStorage.removeItem("mbox_current_user");
