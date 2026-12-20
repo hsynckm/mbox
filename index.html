@@ -990,6 +990,13 @@
                         <input type="password" id="login-pass" placeholder="••••••" required>
                     </div>
                     <button type="submit" id="login-submit-btn" class="btn-jukebox-select" style="margin-top:8px;">Giriş Yap</button>
+                    <button type="submit" id="login-submit-btn" class="btn-jukebox-select" style="margin-top:8px;">Giriş Yap</button> 
+                    <div style="text-align:center; margin-top:12px;">
+    <button type="button" onclick="resetPasswordViaEmail()" style="background:none; border:none; color:var(--blue); font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:underline;">
+        🔑 Şifremi Unuttum (Yenileme Linki Gönder)
+    </button>
+</div>
+
                 </form>
             </div>
         </div>
@@ -2795,6 +2802,35 @@
             btn.textContent = "Giriş Yap";
         }
     });
+    async function resetPasswordViaEmail() {
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    if (!email) {
+        showAlert("Şifre yenileme bağlantısı için önce yukarıdaki e-posta kutusuna adresinizi yazın.", "warn");
+        return;
+    }
+
+    try {
+        const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                requestType: "PASSWORD_RESET",
+                email: email
+            })
+        });
+        const data = await resp.json();
+
+        if (!resp.ok) {
+            const errCode = data.error && data.error.message ? data.error.message : "";
+            showAlert(mapFirebaseAuthError(errCode), "warn");
+            return;
+        }
+
+        showAlert(`📩 ${email} adresine şifre yenileme bağlantısı gönderildi! Gelen kutunuzu (ve Spam klasörünü) kontrol edin.`, "info");
+    } catch (err) {
+        showAlert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.", "warn");
+    }
+}
 
     function logoutUser() {
         currentUser = null;
