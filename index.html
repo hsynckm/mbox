@@ -1052,13 +1052,13 @@
             .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
             .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e")
             .replace(/4/g, "a").replace(/5/g, "s").replace(/@/g, "a")
-            .replace(/[^a-z]/g, "");
+            .replace(/[^a-z0-9]/g, "");
     }
 
     function isTextAllowed(rawText, isUsername = true) {
         const cleaned = normalizeTextForFilter(rawText);
         if (isUsername && cleaned.length < 2) {
-            return { ok: false, msg: "Kullanıcı adı en az 2 harf olmalıdır." };
+            return { ok: false, msg: "Kullanıcı adı en az 2 karakter olmalıdır." };
         }
         const found = BANNED_WORDS.some(word => cleaned.includes(word));
         if (found) {
@@ -1070,6 +1070,13 @@
             };
         }
         return { ok: true };
+    }
+
+    function normalizeListFromFirebase(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) return val.filter(Boolean);
+        if (typeof val === "object") return Object.values(val).filter(Boolean);
+        return [];
     }
 
     const DEFAULT_CAFES = [
@@ -1125,6 +1132,8 @@
     let cloudProfiles = {};
     let cloudLikesByCafe = { cafe1: {}, cafe2: {}, cafe3: {} };
     let lastLikeActionTime = 0;
+    let lastQueueActionTime = 0;
+    let lastCatalogActionTime = 0;
     let draftAvatarData = "";
     let draftCafeBadgeData = "";
     let activeCafeId = null;
@@ -1351,14 +1360,20 @@
             });
         }
 
+        lastCatalogActionTime = Date.now();
         cafe.catalog = catalogList;
         saveCafesConfig();
-        await fbPut(`mbox/${cafe.id}/catalog`, catalogList);
+
+        const putRes = await fbPut(`mbox/${cafe.id}/catalog`, catalogList);
+        if (!putRes.ok) {
+            setLocalDiagLog(`⚠️ Buluta yükleme başarısız (Hata: ${putRes.status}). Oturumunuz düşmüş olabilir, çıkış yapıp tekrar giriş yapın.`, true);
+            showAlert(`Liste buluta gönderilemedi (Hata: ${putRes.status}). Çıkış yapıp tekrar giriş yapın.`, "warn");
+        } else {
+            setLocalDiagLog(`✅ ${catalogList.length} şarkı yerel klasörden yüklendi ve tüm cihazlarla paylaşıldı.`);
+            showAlert(`${catalogList.length} şarkı hazır ve tüm cihazlarla paylaşıldı!`, "info");
+        }
 
         const st = cafeStates[cafe.id];
-        setLocalDiagLog(`✅ ${catalogList.length} şarkı yerel klasörden yüklendi ve metin listesi bulutla paylaşıldı.`);
-        showAlert(`${catalogList.length} şarkı hazır! Başlat butonuna basıp yayına başlayabilirsiniz.`, "info");
-
         if (!st.currentTrack || !st.currentTrack.id || !localFilesByCafe[cafe.id][st.currentTrack.id]) {
             await playLocalTrackOnHost(cafe.id, { ...catalogList[0], requestId: null, requestedBy: null, requestedByEmail: null }, false);
         }
@@ -1370,6 +1385,9 @@
     async function clearCafeCatalogAndQueue() {
         const cafe = cafesConfig.find(c => c.id === activeCafeId);
         if (!cafe || !hasCafeManageRight(cafe)) return;
+
+        lastCatalogActionTime = Date.now();
+        lastQueueActionTime = Date.now();
 
         audioPlayer.pause();
         audioPlayer.src = "";
@@ -1400,12 +1418,16 @@
         }
         if (hostingCafeId === cafe.id) hostingCafeId = null;
 
-        await fbPut(`mbox/${cafe.id}/catalog`, []);
-        await fbPut(`mbox/${cafe.id}/queue`, []);
+        const r1 = await fbDelete(`mbox/${cafe.id}/catalog`);
+        const r2 = await fbDelete(`mbox/${cafe.id}/queue`);
         await pushCafeNowPlayingToCloud(cafe.id);
 
-        setLocalDiagLog("Liste ve yayın sıfırlandı. Yeni bir müzik klasörü seçebilirsiniz.");
-        showAlert("Eski şarkı listesi ve sıra tamamen temizlendi.", "info");
+        if (!r1.ok || !r2.ok) {
+            showAlert("Bulut temizlenirken yetki hatası oluştu. Çıkış yapıp tekrar giriş yapın.", "warn");
+        } else {
+            setLocalDiagLog("Liste ve sıra buluttan tamamen silindi. Yeni bir müzik klasörü seçebilirsiniz.");
+            showAlert("Eski şarkı listesi ve sıra tamamen temizlendi.", "info");
+        }
         renderActiveCafe();
     }
 
@@ -1482,6 +1504,7 @@
 
         let nextTrack;
         if (st.queue && st.queue.length > 0) {
+            lastQueueActionTime = Date.now();
             nextTrack = st.queue.shift();
             await pushCafeQueueToCloud(cafeId);
         } else {
@@ -1523,7 +1546,9 @@
 
     async function fbGet(path) {
         try {
-            const resp = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
+            const resp = await fetch(`${FIREBASE_DB_URL}/${path}.json?_t=${Date.now()}`, {
+                cache: "no-store"
+            });
             if (!resp.ok) return null;
             return await resp.json();
         } catch (e) {
@@ -1540,9 +1565,22 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(data)
             });
-            return resp.ok;
+            return { ok: resp.ok, status: resp.status };
         } catch (e) {
-            return false;
+            return { ok: false, status: 0 };
+        }
+    }
+
+    async function fbDelete(path) {
+        try {
+            const token = await getValidFirebaseToken();
+            const authQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
+            const resp = await fetch(`${FIREBASE_DB_URL}/${path}.json${authQuery}`, {
+                method: "DELETE"
+            });
+            return { ok: resp.ok, status: resp.status };
+        } catch (e) {
+            return { ok: false, status: 0 };
         }
     }
 
@@ -1582,16 +1620,22 @@
                     currentUser.bio = myProf.bio || currentUser.bio || "";
                 }
             }
+        } else if (data === null) {
+            cloudProfiles = {};
         }
     }
 
     async function pushCafeQueueToCloud(cafeId) {
-        await fbPut(`mbox/${cafeId}/queue`, cafeStates[cafeId].queue);
+        const q = cafeStates[cafeId].queue || [];
+        if (q.length === 0) {
+            return await fbDelete(`mbox/${cafeId}/queue`);
+        }
+        return await fbPut(`mbox/${cafeId}/queue`, q);
     }
 
     async function pushCafeNowPlayingToCloud(cafeId) {
         const st = cafeStates[cafeId];
-        await fbPut(`mbox/${cafeId}/nowPlaying`, {
+        return await fbPut(`mbox/${cafeId}/nowPlaying`, {
             track: st.currentTrack,
             elapsed: st.elapsed,
             isPlaying: st.isPlaying,
@@ -1600,7 +1644,7 @@
     }
 
     async function pushCafeConfigToCloud(cafe) {
-        await fbPut(`mbox/${cafe.id}/config`, {
+        return await fbPut(`mbox/${cafe.id}/config`, {
             lat: cafe.lat,
             lng: cafe.lng,
             gpsEnabled: cafe.gpsEnabled !== false,
@@ -1612,21 +1656,28 @@
 
     async function pullCafeFromCloud(cafeId) {
         const data = await fbGet(`mbox/${cafeId}`);
-        if (!data) return;
-
         const cafe = cafesConfig.find(c => c.id === cafeId);
         const st = cafeStates[cafeId];
         if (!cafe || !st) return;
 
-        if (Date.now() - lastLikeActionTime > 3000) {
+        if (!data) {
+            if (Date.now() - lastCatalogActionTime > 3500 && !isLocalHostForCafe(cafeId)) {
+                cafe.catalog = [];
+            }
+            if (Date.now() - lastQueueActionTime > 3500) {
+                st.queue = [];
+            }
+            if (activeCafeId === cafeId) renderActiveCafe();
+            return;
+        }
+
+        if (Date.now() - lastLikeActionTime > 3500) {
             cloudLikesByCafe[cafeId] = (data.likes && typeof data.likes === "object") ? data.likes : {};
         }
 
-        if (Array.isArray(data.catalog)) {
-            cafe.catalog = data.catalog;
+        if (Date.now() - lastCatalogActionTime > 3500 && !isLocalHostForCafe(cafeId)) {
+            cafe.catalog = normalizeListFromFirebase(data.catalog);
             saveCafesConfig();
-        } else {
-            cafe.catalog = [];
         }
 
         if (data.config && typeof data.config === "object") {
@@ -1638,7 +1689,9 @@
             if (Array.isArray(data.config.subAdmins)) cafe.subAdmins = data.config.subAdmins;
         }
 
-        st.queue = Array.isArray(data.queue) ? data.queue : [];
+        if (Date.now() - lastQueueActionTime > 3500) {
+            st.queue = normalizeListFromFirebase(data.queue);
+        }
 
         if (!isLocalHostForCafe(cafeId) && data.nowPlaying && data.nowPlaying.track) {
             const np = data.nowPlaying;
@@ -2185,8 +2238,16 @@
             return;
         }
 
+        lastQueueActionTime = Date.now();
         st.queue.push(queuePayload);
-        await pushCafeQueueToCloud(cafe.id);
+        const qRes = await pushCafeQueueToCloud(cafe.id);
+
+        if (!qRes.ok) {
+            st.queue.pop();
+            showAlert("Şarkı sıraya eklenemedi (Oturum hatası). Çıkış yapıp tekrar giriş yapın.", "warn");
+            renderActiveCafe();
+            return;
+        }
 
         if (!hasCafeManageRight(cafe) && COOLDOWN_SECONDS > 0) {
             localStorage.setItem(`mbox_last_pick_${currentUser.email}`, Date.now().toString());
@@ -2221,6 +2282,7 @@
             return;
         }
 
+        lastQueueActionTime = Date.now();
         st.queue.splice(index, 1);
         await pushCafeQueueToCloud(cafe.id);
         await playLocalTrackOnHost(cafe.id, item, true);
@@ -2231,11 +2293,20 @@
         const cafe = cafesConfig.find(c => c.id === activeCafeId);
         if (!hasCafeManageRight(cafe)) return;
         const st = cafeStates[activeCafeId];
-        const removed = st.queue.splice(index, 1)[0];
-        if (removed) {
-            await pushCafeQueueToCloud(cafe.id);
-            showAlert(`"${removed.title}" ortak sıradan kaldırıldı.`, "warn");
+        const removed = st.queue[index];
+        if (!removed) return;
+
+        lastQueueActionTime = Date.now();
+        st.queue.splice(index, 1);
+        renderActiveCafe();
+
+        const res = await pushCafeQueueToCloud(cafe.id);
+        if (!res.ok) {
+            st.queue.splice(index, 0, removed);
+            showAlert(`Silme işlemi buluta kaydedilemedi (Hata: ${res.status}). Çıkış yapıp tekrar giriş yapın.`, "warn");
             renderActiveCafe();
+        } else {
+            showAlert(`"${removed.title}" ortak sıradan kaldırıldı.`, "info");
         }
     }
 
@@ -2727,19 +2798,20 @@
 
         const btn = document.getElementById("reg-submit-btn");
         btn.disabled = true;
-        btn.textContent = "Kaydediliyor...";
+        btn.textContent = "Kontrol ediliyor...";
 
         try {
             await pullProfilesFromCloud();
             const normNew = normalizeTextForFilter(name);
-            const hasUsername = Object.values(cloudProfiles).some(
-                p => p && p.email && p.email.toLowerCase() !== email && normalizeTextForFilter(p.name) === normNew
+            const hasUsername = Object.values(cloudProfiles || {}).some(
+                p => p && p.name && normalizeTextForFilter(p.name) === normNew && String(p.email || "").toLowerCase() !== email
             );
             if (hasUsername) {
-                showAlert("Bu kullanıcı adı başka bir üye tarafından kullanılıyor.", "warn");
+                showAlert("Bu kullanıcı adı kullanılıyor. Lütfen başka bir kullanıcı adı seçin.", "warn");
                 return;
             }
 
+            btn.textContent = "Kaydediliyor...";
             const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
