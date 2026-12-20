@@ -833,7 +833,6 @@
                     Durum: Bu cihazda yerel müzik klasörü seçilmedi.
                 </p>
 
-                <!-- Gizli Klasör Seçici -->
                 <input type="file" id="local-folder-input" webkitdirectory directory multiple accept="audio/*" style="display:none;" onchange="handleLocalFolderSelected(event)">
 
                 <div class="admin-btn-row" style="margin-bottom:10px;">
@@ -843,10 +842,11 @@
                     <button class="btn-small" id="host-play-toggle-btn" style="background:var(--blue); color:#000;" onclick="toggleLocalPlayPause()">
                         ▶️ Başlat
                     </button>
-                    <button class="btn-small" style="background:#374151; color:#fff;" onclick="adminSkipTrack()"><button class="btn-small" style="background:var(--danger); color:#fff;" onclick="clearCafeCatalogAndQueue()">
-    🗑️ Listeyi Temizle
-</button>
+                    <button class="btn-small" style="background:#374151; color:#fff;" onclick="adminSkipTrack()">
                         ⏭️ Sıradakine Geç
+                    </button>
+                    <button class="btn-small" style="background:var(--danger); color:#fff;" onclick="clearCafeCatalogAndQueue()">
+                        🗑️ Listeyi Temizle
                     </button>
                     <button class="btn-small" id="wake-lock-btn" style="background:#262c3a; color:var(--accent);" onclick="toggleWakeLock()">
                         ☀️ Ekranı Açık Tut: Kapalı
@@ -993,11 +993,10 @@
                     </div>
                     <button type="submit" id="login-submit-btn" class="btn-jukebox-select" style="margin-top:8px;">Giriş Yap</button>
                     <div style="text-align:center; margin-top:12px;">
-    <button type="button" onclick="resetPasswordViaEmail()" style="background:none; border:none; color:var(--blue); font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:underline;">
-        🔑 Şifremi Unuttum (Yenileme Linki Gönder)
-    </button>
-</div>
-
+                        <button type="button" onclick="resetPasswordViaEmail()" style="background:none; border:none; color:var(--blue); font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:underline;">
+                            🔑 Şifremi Unuttum (Yenileme Linki Gönder)
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -1111,7 +1110,6 @@
 
     // --- DURUM YÖNETİMİ ---
     let cafesConfig = JSON.parse(localStorage.getItem("mbox_cafes_config")) || DEFAULT_CAFES;
-    // Eski Spotify kalıntılarını temizle
     cafesConfig.forEach(c => {
         delete c.spotifyPlaylistId;
         if (!Array.isArray(c.catalog)) c.catalog = [];
@@ -1134,10 +1132,8 @@
     let pendingOpenCatalogAfterAuth = false;
     let instantPlayMode = localStorage.getItem("mbox_instant_play") === "true";
 
-    // Yerel bilgisayar ses dosyası haritası (Sadece o PC'nin tarayıcı RAM'inde tutulur, internete gitmez)
-    // Yapı: localFilesByCafe[cafeId] = { [songId]: { file, objectUrl } }
     const localFilesByCafe = {};
-    let hostingCafeId = null; // Bu tarayıcı şu an hangi kafenin ana yayın bilgisayarı
+    let hostingCafeId = null;
     let lastSyncedTrackKeyByCafe = {};
     let wakeLockSentinel = null;
     let isWakeLockWanted = false;
@@ -1325,7 +1321,6 @@
             return;
         }
 
-        // Önceki RAM URL'lerini temizle
         if (localFilesByCafe[cafe.id]) {
             Object.values(localFilesByCafe[cafe.id]).forEach(entry => {
                 if (entry.objectUrl) URL.revokeObjectURL(entry.objectUrl);
@@ -1364,11 +1359,53 @@
         setLocalDiagLog(`✅ ${catalogList.length} şarkı yerel klasörden yüklendi ve metin listesi bulutla paylaşıldı.`);
         showAlert(`${catalogList.length} şarkı hazır! Başlat butonuna basıp yayına başlayabilirsiniz.`, "info");
 
-        // Eğer o an çalan şarkı yoksa ilk şarkıyı hazırla
-        if (!st.currentTrack || !st.currentTrack.id) {
+        if (!st.currentTrack || !st.currentTrack.id || !localFilesByCafe[cafe.id][st.currentTrack.id]) {
             await playLocalTrackOnHost(cafe.id, { ...catalogList[0], requestId: null, requestedBy: null, requestedByEmail: null }, false);
         }
 
+        event.target.value = "";
+        renderActiveCafe();
+    }
+
+    async function clearCafeCatalogAndQueue() {
+        const cafe = cafesConfig.find(c => c.id === activeCafeId);
+        if (!cafe || !hasCafeManageRight(cafe)) return;
+
+        audioPlayer.pause();
+        audioPlayer.src = "";
+
+        cafe.catalog = [];
+        saveCafesConfig();
+
+        const st = cafeStates[cafe.id];
+        st.queue = [];
+        st.isPlaying = false;
+        st.elapsed = 0;
+        st.currentTrack = {
+            id: null,
+            title: "Yayın bekleniyor...",
+            artist: "Kafe bilgisayarı klasör seçmeli",
+            durationSec: 0,
+            color: "#f59e0b",
+            requestId: null,
+            requestedBy: null,
+            requestedByEmail: null
+        };
+
+        if (localFilesByCafe[cafe.id]) {
+            Object.values(localFilesByCafe[cafe.id]).forEach(entry => {
+                if (entry.objectUrl) URL.revokeObjectURL(entry.objectUrl);
+            });
+            delete localFilesByCafe[cafe.id];
+        }
+        if (hostingCafeId === cafe.id) hostingCafeId = null;
+
+        await fbPut(`mbox/${cafe.id}/catalog`, []);
+        await fbPut(`mbox/${cafe.id}/queue`, []);
+        await pushCafeNowPlayingToCloud(cafe.id);
+
+        setLocalDiagLog("Liste ve yayın sıfırlandı. Yeni bir müzik klasörü seçebilirsiniz.");
+        showAlert("Eski şarkı listesi ve sıra tamamen temizlendi.", "info");
         renderActiveCafe();
     }
 
@@ -1457,7 +1494,6 @@
         await playLocalTrackOnHost(cafeId, nextTrack, true);
     }
 
-    // Şarkı bittiğinde otomatik sıradakine geç
     audioPlayer.addEventListener("ended", async () => {
         if (hostingCafeId && isLocalHostForCafe(hostingCafeId)) {
             await playNextLocalTrack(hostingCafeId);
@@ -1589,6 +1625,8 @@
         if (Array.isArray(data.catalog)) {
             cafe.catalog = data.catalog;
             saveCafesConfig();
+        } else {
+            cafe.catalog = [];
         }
 
         if (data.config && typeof data.config === "object") {
@@ -1602,7 +1640,6 @@
 
         st.queue = Array.isArray(data.queue) ? data.queue : [];
 
-        // Bu cihaz bu kafenin ana bilgisayarı değilse çalan şarkı ve süreyi buluttan al
         if (!isLocalHostForCafe(cafeId) && data.nowPlaying && data.nowPlaying.track) {
             const np = data.nowPlaying;
             const incomingKey = String(np.track.requestId || np.track.id || "");
@@ -2803,35 +2840,36 @@
             btn.textContent = "Giriş Yap";
         }
     });
+
     async function resetPasswordViaEmail() {
-    const email = document.getElementById("login-email").value.trim().toLowerCase();
-    if (!email) {
-        showAlert("Şifre yenileme bağlantısı için önce yukarıdaki e-posta kutusuna adresinizi yazın.", "warn");
-        return;
-    }
-
-    try {
-        const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                requestType: "PASSWORD_RESET",
-                email: email
-            })
-        });
-        const data = await resp.json();
-
-        if (!resp.ok) {
-            const errCode = data.error && data.error.message ? data.error.message : "";
-            showAlert(mapFirebaseAuthError(errCode), "warn");
+        const email = document.getElementById("login-email").value.trim().toLowerCase();
+        if (!email) {
+            showAlert("Şifre yenileme bağlantısı için önce yukarıdaki e-posta kutusuna adresinizi yazın.", "warn");
             return;
         }
 
-        showAlert(`📩 ${email} adresine şifre yenileme bağlantısı gönderildi! Gelen kutunuzu (ve Spam klasörünü) kontrol edin.`, "info");
-    } catch (err) {
-        showAlert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.", "warn");
+        try {
+            const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    requestType: "PASSWORD_RESET",
+                    email: email
+                })
+            });
+            const data = await resp.json();
+
+            if (!resp.ok) {
+                const errCode = data.error && data.error.message ? data.error.message : "";
+                showAlert(mapFirebaseAuthError(errCode), "warn");
+                return;
+            }
+
+            showAlert(`📩 ${email} adresine şifre yenileme bağlantısı gönderildi! Gelen kutunuzu (ve Spam klasörünü) kontrol edin.`, "info");
+        } catch (err) {
+            showAlert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.", "warn");
+        }
     }
-}
 
     function logoutUser() {
         currentUser = null;
@@ -2844,7 +2882,7 @@
         if (activeCafeId) setupSuperAdminMap(cafesConfig.find(c => c.id === activeCafeId));
     }
 
-    // 1 Saniyelik Zamanlayıcı (Yerel çalma süresini takip et & bulutla paylaş)
+    // 1 Saniyelik Zamanlayıcı
     setInterval(() => {
         if (hostingCafeId && isLocalHostForCafe(hostingCafeId)) {
             const st = cafeStates[hostingCafeId];
